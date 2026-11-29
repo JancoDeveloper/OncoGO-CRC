@@ -8,12 +8,11 @@ import os
 from pathlib import Path
 
 
+from oncogo_crc.caso import caso_de
 from oncogo_crc.settings import Settings
 from oncogo_crc.v3.rutas_publicas import ruta_publica
 from oncogo_crc.utils.dia_nn_plasma import (
-    BYTES_REPORT,
     PLASMA_CLASICO,
-    SHA256_REPORT,
     LIBRERIA_VACIA,
     controles_del_report,
     leer_libreria,
@@ -63,9 +62,13 @@ def run(settings: Settings) -> None:
     report = settings.resolve(str(prereg.get("enmienda_v3_2.report_pxd055218.destino")))
     if not report.is_file():
         raise FileNotFoundError(report)
-    if report.stat().st_size != BYTES_REPORT or _sha256(report) != SHA256_REPORT:
+    # El bloqueo es del caso: crc.yaml exige el informe sellado de la enmienda
+    # (cohortes.suero_dia.exigir_informe_sellado). Otro caso puede no exigirlo.
+    sha_sellado, bytes_sellado, exigir = caso_de(settings).informe_sellado()
+    sha_real = _sha256(report)
+    if exigir and (report.stat().st_size != bytes_sellado or sha_real != sha_sellado):
         raise RuntimeError(
-            f"el report no coincide con la enmienda: {report.stat().st_size} bytes, sha {_sha256(report)}"
+            f"el report no coincide con la enmienda: {report.stat().st_size} bytes, sha {sha_real}"
         )
     # El report del disco de datos puede llegar por ONCOGO_DATA_DIR o por un
     # enlace. No se cambia su modo: chmod seguiría el enlace y tocaría el origen.
@@ -81,8 +84,8 @@ def run(settings: Settings) -> None:
             pass
     tabla = leer_report(report)
     cifras = controles_del_report(tabla)
-    cifras["sha256"] = SHA256_REPORT
-    cifras["bytes"] = BYTES_REPORT
+    cifras["sha256"] = sha_real
+    cifras["bytes"] = int(report.stat().st_size)
     cifras["solo_lectura"] = oct(report.stat().st_mode & 0o777)
     distinto = {clave: cifras.get(clave) for clave in ESPERADO if cifras.get(clave) != ESPERADO[clave]}
     fasta = settings.resolve(str(prereg.get("enmienda_v3_2.contaminantes.fichero")))

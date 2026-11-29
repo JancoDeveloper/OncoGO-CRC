@@ -46,7 +46,19 @@ def _version(modulo: str) -> str:
     return str(getattr(importado, "__version__", "desconocida"))
 
 
-def hacer_sello(root: Path, *, etapa: str, manifest: Path | None = None) -> dict:
+def hacer_sello(
+    root: Path,
+    *,
+    etapa: str,
+    manifest: Path | None = None,
+    preregistro: Path | None = None,
+    enmiendas: Path | None = None,
+) -> dict:
+    """Sello de la corrida. ``preregistro`` y ``enmiendas`` son los del caso.
+
+    Por defecto, los de CRC (config/preregistro_v3.yaml y docs/enmiendas_v3.md),
+    como en v4.0.0.
+    """
     sucio = _git(root, "status", "--porcelain")
     paquetes = {
         "numpy": _version("numpy"),
@@ -58,8 +70,8 @@ def hacer_sello(root: Path, *, etapa: str, manifest: Path | None = None) -> dict
         "commit": _git(root, "rev-parse", "HEAD"),
         "arbol_limpio": sucio == "",
         "fecha_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "sha256_preregistro": _sha256(root / "config" / "preregistro_v3.yaml"),
-        "sha256_enmiendas": _sha256(root / "docs" / "enmiendas_v3.md"),
+        "sha256_preregistro": _sha256(preregistro or (root / "config" / "preregistro_v3.yaml")),
+        "sha256_enmiendas": _sha256(enmiendas or (root / "docs" / "enmiendas_v3.md")),
         "sha256_manifest_entradas": _sha256(manifest) if manifest else None,
         "python": sys.version.split()[0],
         "paquetes": paquetes,

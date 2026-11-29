@@ -15,6 +15,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from oncogo_crc.caso import caso_de
 from oncogo_crc.settings import Settings
 from oncogo_crc.v3.salida import entrada_v3, volcar_json, volcar_tsv
 from oncogo_crc.v3.suero_v32 import semilla_v33
@@ -225,12 +226,12 @@ def construir_tabla_h7(settings: Settings, salida: Path) -> tuple[pd.DataFrame, 
         faltantes.append("clase_h5")
 
     k1 = entrada_v3(settings, salida, "k1_primario_frente_a_mucosa.tsv")
-    grupos = settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt")
+    grupos = settings.resolve(caso_de(settings).tejido_lfq_protein_groups())
     uni = settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv")
     matriz = settings.resolve("data/raw/pride/pride_crc_matrix.tsv")
     if k1.is_file() and grupos.is_file() and uni.is_file() and matriz.is_file():
         from oncogo_crc.v3.etiquetas import matriz_log2_lfq
-        from oncogo_crc.v3.genes_tanaka import gen_unico, mapa_genes
+        from oncogo_crc.nucleo.mapeo_gen_unico import gen_unico, mapa_genes
         cruda = pd.read_csv(matriz, sep="\t", low_memory=False)
         log2mat = matriz_log2_lfq(cruda)
         mapa = mapa_genes(grupos, uni)

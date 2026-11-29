@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import fisher_exact, kruskal, spearmanr
 
+from oncogo_crc.caso import caso_de
 from oncogo_crc.settings import Settings
 from oncogo_crc.tesis.cierre import a_escala_log2
 from oncogo_crc.utils.dia_nn_plasma import HUMANO_OX, acceso_base, leer_libreria
@@ -306,11 +307,11 @@ def ejecutar(settings: Settings, salida: Path, sello: dict, prereg=None) -> dict
         gen = _gen_de_grupo(fila, uni)
         if gen:
             genes[str(fila["Protein.Group"])] = gen
-    from oncogo_crc.v3.genes_tanaka import gen_unico, mapa_genes
+    from oncogo_crc.nucleo.mapeo_gen_unico import gen_unico, mapa_genes
     tanaka_path = salida / "k1_primario_frente_a_mucosa.tsv"
     tanaka = pd.read_csv(tanaka_path, sep="\t")
     mapa_tejido = mapa_genes(
-        settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt"),
+        settings.resolve(caso_de(settings).tejido_lfq_protein_groups()),
         settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv"),
     )
     tanaka["gen"] = tanaka["protein_id"].map(lambda pid: gen_unico(pid, mapa_tejido))

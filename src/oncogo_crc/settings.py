@@ -257,6 +257,14 @@ class Settings:
     demo: bool
     data_workspace: Path | None = None
     data_dir: Path | None = None
+    caso_ref: str | None = None
+
+    @property
+    def caso(self):
+        """Configuración del caso (config/casos/<id>.yaml). Por defecto, crc."""
+        from oncogo_crc.caso import cargar_caso
+
+        return cargar_caso(self.root, self.caso_ref)
 
     @property
     def paths(self) -> dict[str, Any]:
@@ -333,6 +341,7 @@ def load_settings(
     demo: bool = False,
     data_workspace: str | Path | None = None,
     data_dir: str | Path | None = None,
+    caso: str | Path | None = None,
 ) -> Settings:
     base = (root or _repo_root()).resolve()
     cfg = yaml.safe_load((base / "config/config.yaml").read_text())
@@ -379,4 +388,5 @@ def load_settings(
         demo=demo_flag,
         data_workspace=dw,
         data_dir=dd,
+        caso_ref=str(caso) if caso not in (None, "") else None,
     )

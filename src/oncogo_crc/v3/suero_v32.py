@@ -14,23 +14,24 @@ import pandas as pd
 from scipy.stats import kruskal
 from statsmodels.stats.multitest import multipletests
 
+from oncogo_crc.caso import caso_crc, grupo_por_prefijo
+from oncogo_crc.nucleo.inferencia import clases_diferencia_equivalencia, contraste_no_pareado
 from oncogo_crc.settings import Settings
 from oncogo_crc.tesis.cierre import a_escala_log2
 from oncogo_crc.utils.dia_nn_plasma import build_plasma_metadata_for_pxd055218_runs, matriz_filtrada
-from oncogo_crc.utils.moderated import moderate_table, unpaired_observed_stats
+from oncogo_crc.utils.moderated import moderate_table
 from oncogo_crc.v3.auc import auc_firmado, bootstrap_auc, delong_ic, nulo_del_maximo_plegado
 from oncogo_crc.v3.faltantes import fisher_presencia
-from oncogo_crc.v3.potencia import alfa_efectivo, clasificar, efecto_minimo_detectable, p_tost
+from oncogo_crc.v3.potencia import alfa_efectivo, efecto_minimo_detectable, p_tost
 from oncogo_crc.v3.prereg import PreregistroV3
 from oncogo_crc.v3.salida import volcar_json, volcar_tsv
 
 REACTIVOS = frozenset({"TRY1", "TRY2", "PRSS1", "PRSS2", "CSN1S1", "CSN1S2", "CSN1S2A", "CSN2", "CSN3"})
-PARES = {
-    "crc_frente_a_colonoscopia_negativa": ("crc", "colonoscopy_negative"),
-    "crc_frente_a_sanos": ("crc", "healthy"),
-    "colonoscopia_negativa_frente_a_sanos": ("colonoscopy_negative", "healthy"),
-}
+# Contrastes del suero del caso (config/casos/crc.yaml, cohortes.suero_dia.contrastes).
+# v4.0.0: crc/colonoscopy_negative, crc/healthy, colonoscopy_negative/healthy, en ese orden.
+PARES = caso_crc().contrastes_suero()
 Z95 = 1.959963984540054
+_PREFIJOS = caso_crc().prefijos_grupo()
 
 
 def semilla_v32(prereg: PreregistroV3, nombre: str) -> int:
@@ -80,40 +81,13 @@ def _recortar(mat: pd.DataFrame, fuera: set[str]) -> pd.DataFrame:
     return mat.loc[keep]
 
 
-def _clases(tabla: pd.DataFrame, p_tost_vals: np.ndarray, alpha: float) -> pd.DataFrame:
-    tabla = tabla.copy()
-    tabla["p_tost"] = p_tost_vals
-    padj = np.full(len(tabla), np.nan)
-    ok = np.isfinite(p_tost_vals)
-    if ok.any():
-        _, q, _, _ = multipletests(p_tost_vals[ok], alpha=alpha, method="fdr_bh")
-        padj[ok] = q
-    tabla["padj_tost"] = padj
-    tabla["clase"] = clasificar(
-        tabla["significant"].fillna(False).to_numpy(dtype=bool),
-        (tabla["padj_tost"] < alpha).fillna(False).to_numpy(dtype=bool),
-    )
-    return tabla
+# Diferencia/equivalencia: el código vive en el núcleo genérico (mismas líneas
+# que v4.0.0). Se conservan los nombres privados que usa este módulo.
+_clases = clases_diferencia_equivalencia
 
 
 def _contraste(mat: pd.DataFrame, cols_a: list[str], cols_b: list[str], *, lfc: float, alpha: float, nombre: str, min_n: int = 3):
-    coef, s2, df, stdev, n_obs = unpaired_observed_stats(
-        mat[cols_a].to_numpy(dtype=float),
-        mat[cols_b].to_numpy(dtype=float),
-        min_n=min_n,
-    )
-    tabla, _, _ = moderate_table(
-        protein_ids=mat.index.to_numpy(),
-        coef=coef,
-        s2=s2,
-        df=df,
-        stdev_unscaled=stdev,
-        n_obs=n_obs,
-        lfc=lfc,
-        alpha=alpha,
-        stat_method=f"moderated_t_treat_unpaired_{nombre}",
-    )
-    return _clases(tabla, p_tost(tabla["log2fc"].to_numpy(), tabla["se"].to_numpy(), tabla["df_total"].to_numpy(), lfc), alpha)
+    return contraste_no_pareado(mat, cols_a, cols_b, lfc=lfc, alpha=alpha, nombre=nombre, min_n=min_n)
 
 
 def _contraste_covariable(mat, cols_a, cols_b, covariable: pd.Series, *, lfc, alpha, nombre, min_n=3):
@@ -327,15 +301,7 @@ def _fraccion_no_humana(tabla: pd.DataFrame, especies: pd.DataFrame) -> pd.DataF
     for corrida, bloque in trabajo.groupby("Run", sort=False):
         total = float(bloque["Precursor.Quantity"].sum())
         ajena = float(bloque.loc[bloque["no_humano"], "Precursor.Quantity"].sum())
-        nombre = corrida.replace("\\", "/").split("/")[-1]
-        if nombre.startswith("CP_"):
-            grupo = "crc"
-        elif nombre.startswith("CN_"):
-            grupo = "colonoscopy_negative"
-        elif nombre.startswith("Normal_"):
-            grupo = "healthy"
-        else:
-            grupo = "otro"
+        grupo = grupo_por_prefijo(corrida, _PREFIJOS) or "otro"
         filas.append({"Run": corrida, "grupo": grupo, "fraccion_intensidad_no_humana": ajena / total if total else float("nan")})
     return pd.DataFrame(filas)
 

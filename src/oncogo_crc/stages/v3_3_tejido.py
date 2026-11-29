@@ -6,8 +6,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from oncogo_crc.caso import caso_crc, caso_de
 from oncogo_crc.settings import Settings
-from oncogo_crc.v3.genes_tanaka import genes_de, gen_unico, mapa_genes
+from oncogo_crc.nucleo.mapeo_gen_unico import genes_de, gen_unico, mapa_genes
 from oncogo_crc.utils.sello import exigir_arbol_limpio, hacer_sello
 from oncogo_crc.v2.metricas import Fraccion
 from oncogo_crc.v3.concordancia import alinear_por_clave, concordancia_de_lin, concordancia_de_signo, spearman
@@ -17,8 +18,11 @@ from oncogo_crc.v3.prereg import PreregistroV3
 from oncogo_crc.v3.k2k3 import escribir_k2, escribir_k3
 from oncogo_crc.v3.salida import carpeta, exigir_vigente, manifiesto_congelado, volcar_json, volcar_tsv
 
-HIGADO = ("ALB", "APOH", "CPS1", "ARG1", "CYP2E1", "FGB", "HP")
-MUCOSA = ("CA1", "CA2", "AQP8", "SLC26A3", "CLCA4", "GUCA2A", "GUCA2B")
+# Panel del caso (paneles.higado). v4.0.0: ("ALB", "APOH", "CPS1", "ARG1", "CYP2E1", "FGB", "HP").
+HIGADO = caso_crc().panel("higado")
+# El panel es del caso (config/casos/crc.yaml, paneles.mucosa). Los valores de
+# v4.0.0 eran ("CA1", "CA2", "AQP8", "SLC26A3", "CLCA4", "GUCA2A", "GUCA2B").
+MUCOSA = caso_crc().panel("mucosa")
 SEXO = ("RPS4Y1", "DDX3Y", "EIF1AY", "KDM5D")
 
 
@@ -40,7 +44,7 @@ def ids_descartados(protein_ids: pd.Series, protein_groups: pd.DataFrame | None)
 
 def _mapa_gen(settings: Settings) -> dict[str, frozenset[str]]:
     return mapa_genes(
-        settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt"),
+        settings.resolve(caso_de(settings).tejido_lfq_protein_groups()),
         settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv"),
     )
 
@@ -165,7 +169,7 @@ def run(settings: Settings) -> None:
         volcar_json({"estado": "no_disponible", "motivo": str(matriz_path)}, salida / "k1_etiquetas.json", sello)
         return
     cruda = pd.read_csv(matriz_path, sep="\t", low_memory=False)
-    grupos_path = settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt")
+    grupos_path = settings.resolve(caso_de(settings).tejido_lfq_protein_groups())
     flags = None
     if grupos_path.is_file():
         flags = pd.read_csv(
