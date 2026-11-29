@@ -20,10 +20,15 @@ from sklearn.model_selection import RepeatedStratifiedKFold, StratifiedKFold, pe
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from oncogo_crc.caso import caso_crc
+
 N_SPLITS = 5
 N_REPETICIONES = 20
 N_PERMUTACIONES = 1000
-N_POR_CLASE = 20
+# Propio del caso (config/casos/crc.yaml, cohortes.suero_dia.ml). En v4.0.0: 20, "CP_" y "CN_".
+N_POR_CLASE = int(caso_crc().get("cohortes.suero_dia.ml.n_por_clase"))
+PREFIJO_POSITIVA = str(caso_crc().get("cohortes.suero_dia.ml.prefijo_positiva"))
+PREFIJO_NEGATIVA = str(caso_crc().get("cohortes.suero_dia.ml.prefijo_negativa"))
 PRESENCIA_MINIMA = 0.70
 QC_COLUMNAS = ("eritrocitos", "plaquetas", "coagulacion", "piel", "log2_n_precursores")
 
@@ -171,8 +176,8 @@ def evaluar(X, y, semilla_cv, semilla_nulo, tipo="proteinas", n_permutaciones: i
 
 def _columnas_cp_cn(*tablas: pd.DataFrame) -> tuple[list[str], list[str]]:
     todas = list(dict.fromkeys(str(c) for t in tablas for c in t.columns if c != "protein_id"))
-    crc = [c for c in todas if c.startswith("CP_")]
-    cn = [c for c in todas if c.startswith("CN_")]
+    crc = [c for c in todas if c.startswith(PREFIJO_POSITIVA)]
+    cn = [c for c in todas if c.startswith(PREFIJO_NEGATIVA)]
     for tabla in tablas:
         faltan = sorted(set(crc + cn) - set(map(str, tabla.columns)))
         if faltan:

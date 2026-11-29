@@ -49,6 +49,15 @@ V400_ENTRADAS = (
     "config/entradas_v3_7.yaml",
     "config/esperado_v3_7.tsv",
 )
+V400_CRUDO = r"(CP|CN|HC)_\d{2}_DIA\.raw"
+V400_PRIDE_BYTES = {
+    "CN_01_DIA.raw": 1049764670,
+    "CN_08_DIA.raw": 1000697970,
+    "CN_16_DIA.raw": 1205043346,
+    "CP_18_DIA.raw": 1226017242,
+    "HC_17_DIA.raw": 1065175806,
+    "HC_20_DIA.raw": 1088171988,
+}
 V400_TMT = {"condition_column": "condition", "group_a": "tumor", "group_b": "normal",
             "participant_col": "participant_id", "family": "unshared_log_ratio",
             "family_sens": "log_ratio", "cptac": "cptac_colorectal", "pride": "pride_crc_meta"}
@@ -72,6 +81,15 @@ def test_constantes_del_caso_son_las_de_v400():
     assert etiquetas.CONTRASTE_PRINCIPAL == ("primary", "mucosa")
     assert cierre_v37.ENTRADAS[:16] == V400_ENTRADAS
     assert cierre_v37.ENTRADAS[16:] == ("config/casos/crc.yaml",)
+
+
+def test_crudos_y_clases_del_ml_son_los_de_v400():
+    from oncogo_crc.stages import v3_5_preanalitica
+    from oncogo_crc.v3 import ml_suero
+
+    assert v3_5_preanalitica._CRUDO.pattern == V400_CRUDO
+    assert v3_5_preanalitica._PRIDE_BYTES == V400_PRIDE_BYTES
+    assert (ml_suero.N_POR_CLASE, ml_suero.PREFIJO_POSITIVA, ml_suero.PREFIJO_NEGATIVA) == (20, "CP_", "CN_")
 
 
 def test_contraste_tmt_del_caso_es_el_de_v400():

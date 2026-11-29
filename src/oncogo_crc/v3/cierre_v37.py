@@ -25,6 +25,7 @@ from oncogo_crc.nucleo.certificado import (  # noqa: F401  (se reexportan: v3_7 
     unificar_sellos,
 )
 from oncogo_crc.nucleo.integridad import escribir_manifiesto
+from oncogo_crc.v3.ml_suero import PREFIJO_NEGATIVA, PREFIJO_POSITIVA
 from oncogo_crc.v3.salida import volcar_json, volcar_tsv
 
 PERMITIDOS_AL_EMPEZAR = {"crudos_integridad.tsv", "crudos_integridad.tsv.sello.json"}
@@ -447,7 +448,7 @@ def _anotar_shap(tabla: pd.DataFrame, principal: pd.DataFrame, traza: pd.DataFra
             base = _base(acceso)
             if base:
                 anotacion[base] = fila
-    muestras = [c for c in principal.columns if str(c).startswith(("CP_", "CN_"))]
+    muestras = [c for c in principal.columns if str(c).startswith((PREFIJO_POSITIVA, PREFIJO_NEGATIVA))]
     matriz = principal.assign(protein_id=principal["protein_id"].astype(str)).set_index("protein_id")
     calidad = calidad.assign(sample_id=calidad["sample_id"].astype(str)).set_index("sample_id")
     orden = orden.drop_duplicates("sample_id").set_index("sample_id")

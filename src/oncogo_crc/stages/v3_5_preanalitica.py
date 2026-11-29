@@ -11,19 +11,15 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
+from oncogo_crc.caso import caso_crc
 from oncogo_crc.settings import Settings
 from oncogo_crc.v3.ml_suero import ic_ledell
 from oncogo_crc.v3.salida import volcar_json, volcar_tsv
 
-_CRUDO = re.compile(r"(CP|CN|HC)_\d{2}_DIA\.raw")
-_PRIDE_BYTES = {
-    "CN_01_DIA.raw": 1049764670,
-    "CN_08_DIA.raw": 1000697970,
-    "CN_16_DIA.raw": 1205043346,
-    "CP_18_DIA.raw": 1226017242,
-    "HC_17_DIA.raw": 1065175806,
-    "HC_20_DIA.raw": 1088171988,
-}
+# Propio del caso (config/casos/crc.yaml, cohortes.suero_dia.crudos). En v4.0.0:
+# _CRUDO = (CP|CN|HC)_\d{2}_DIA\.raw y los tamaños de seis crudos en PRIDE.
+_CRUDO = re.compile(str(caso_crc().get("cohortes.suero_dia.crudos.patron")))
+_PRIDE_BYTES = {str(k): int(v) for k, v in caso_crc().get("cohortes.suero_dia.crudos.bytes_pride").items()}
 
 
 def contar_crudos(nombres: list[str]) -> tuple[list[str], int]:
