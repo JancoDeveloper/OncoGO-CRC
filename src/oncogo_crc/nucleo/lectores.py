@@ -93,3 +93,15 @@ def centrar_por_mediana(mat: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, floa
     global_ = float(np.nanmedian(medianas.to_numpy(dtype=float)))
     centrada = mat.sub(medianas, axis=1) + global_
     return centrada, {str(k): float(v) for k, v in medianas.items()}
+
+
+def leer_matriz_log2(path: Path, columnas: list[str] | None = None, *, id_columna: str) -> tuple[pd.DataFrame, dict]:
+    """Matriz ya en log2 (filas = proteínas, columnas = muestras), p. ej. log ratio TMT de CPTAC/PDC."""
+    tabla = pd.read_csv(path, sep="\t", low_memory=False)
+    mat = tabla.set_index(id_columna)
+    if columnas is not None:
+        mat = mat[[c for c in columnas if c in mat.columns]]
+    mat = mat.apply(pd.to_numeric, errors="coerce")
+    mat = mat.loc[mat.notna().any(axis=1)]
+    return mat, {"filas_leidas": int(len(tabla)), "filas_finales": int(len(mat)),
+                 "celdas_observadas": int(mat.notna().to_numpy().sum()), "celdas_totales": int(mat.size)}

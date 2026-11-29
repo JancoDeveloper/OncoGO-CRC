@@ -106,3 +106,21 @@ def columnas_por_grupo(diseno: pd.DataFrame, columnas_matriz: list[str]) -> dict
     for fila in diseno.itertuples(index=False):
         grupos.setdefault(str(fila.grupo), []).append(str(fila.columna))
     return grupos
+
+
+def pares_por_participante(diseno: pd.DataFrame, grupo_a: str, grupo_b: str) -> list[tuple[str, str]]:
+    """Pares (columna A, columna B) del mismo participante, para diseños pareados (p. ej. TMT tumor/normal).
+
+    Un participante con más de una columna en un grupo es un error: el caso debe decidir cuál entra.
+    """
+    if not diseno["participante"].astype(str).str.len().gt(0).all():
+        raise ValueError("diseño pareado sin participante: declara diseno.columna_participante en el caso")
+    pares = []
+    for participante, filas in diseno.groupby("participante", sort=True):
+        col_a = filas.loc[filas["grupo"].eq(grupo_a), "columna"].tolist()
+        col_b = filas.loc[filas["grupo"].eq(grupo_b), "columna"].tolist()
+        if len(col_a) > 1 or len(col_b) > 1:
+            raise ValueError(f"participante {participante} con más de una muestra en {grupo_a} o {grupo_b}")
+        if col_a and col_b:
+            pares.append((str(col_a[0]), str(col_b[0])))
+    return pares

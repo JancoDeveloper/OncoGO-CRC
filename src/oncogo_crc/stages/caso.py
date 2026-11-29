@@ -28,11 +28,11 @@ from statsmodels.stats.multitest import multipletests
 
 from oncogo_crc.caso import Caso
 from oncogo_crc.nucleo import certificado as cert
-from oncogo_crc.nucleo.inferencia import contraste_no_pareado, conteo_clases
+from oncogo_crc.nucleo.inferencia import contraste_no_pareado, contraste_pareado, conteo_clases
 from oncogo_crc.nucleo.integridad import comparar_huellas, escribir_manifiesto, exigir_huellas, resolver
-from oncogo_crc.nucleo.lectores import centrar_por_mediana, leer_pg_matrix_diann, leer_protein_groups
+from oncogo_crc.nucleo.lectores import centrar_por_mediana, leer_matriz_log2, leer_pg_matrix_diann, leer_protein_groups
 from oncogo_crc.nucleo.mapeo_gen_unico import base, gen_unico, mapa_genes
-from oncogo_crc.nucleo.sdrf import columnas_por_grupo, diseno_desde_sdrf, leer_sdrf
+from oncogo_crc.nucleo.sdrf import columnas_por_grupo, diseno_desde_sdrf, leer_sdrf, pares_por_participante
 from oncogo_crc.settings import Settings
 from oncogo_crc.utils.io import write_tsv
 from oncogo_crc.utils.sello import escribir_sello, exigir_arbol_limpio, hacer_sello
@@ -92,7 +92,11 @@ def _matriz(settings: Settings, caso: Caso, columnas: list[str]) -> tuple[pd.Dat
         )
     if formato == "diann_pg_matrix":
         return leer_pg_matrix_diann(ruta, columnas, id_columna=str(caso.get("matriz.id_columna", "Protein.Group")))
-    raise ValueError(f"formato de matriz no soportado: {formato} (maxquant_protein_groups o diann_pg_matrix)")
+    if formato == "matriz_log2_tsv":
+        return leer_matriz_log2(ruta, columnas, id_columna=str(caso.get("matriz.id_columna")))
+    raise ValueError(
+        f"formato de matriz no soportado: {formato} (maxquant_protein_groups, diann_pg_matrix o matriz_log2_tsv)"
+    )
 
 
 def _welch_bh(mat: pd.DataFrame, cols_a: list[str], cols_b: list[str], alpha: float, min_n: int) -> pd.DataFrame:
@@ -218,7 +222,11 @@ def run(settings: Settings) -> None:
             if a not in grupos or b not in grupos:
                 conteos[nombre] = {"estado": "no_disponible", "motivo": f"falta el grupo {a} o {b}"}
                 continue
-            tabla = contraste_no_pareado(mat, grupos[a], grupos[b], lfc=lfc, alpha=alpha, nombre=nombre, min_n=min_n)
+            if bool(caso.get("analisis.pareado", False)):
+                pares = pares_por_participante(diseno, a, b)
+                tabla = contraste_pareado(mat, pares, lfc=lfc, alpha=alpha, nombre=nombre, min_n=min_n)
+            else:
+                tabla = contraste_no_pareado(mat, grupos[a], grupos[b], lfc=lfc, alpha=alpha, nombre=nombre, min_n=min_n)
             tabla.insert(1, "uniprot", tabla["protein_id"].map(uniprot))
             if len(genes):
                 tabla.insert(2, "gen_unico", tabla["protein_id"].map(genes))
