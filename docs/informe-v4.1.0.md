@@ -235,13 +235,69 @@ Las cifras de la demo completa están en `config/casos/pxd011804_esperado.tsv` (
 
 ## 5. Equivalencia del caso CRC
 
-{{EQUIVALENCIA_CRC}}
+Tres capas de evidencia. Se usan los mismos datos (`ws-crc`, bajados de Zenodo y PRIDE) y la misma caja Linux (Python 3.14.10, un hilo, `PYTHONHASHSEED=0`).
+
+**1. Las 22 casillas, vueltas a derivar desde la corrida sellada** (`tests/test_caso_crc_equivalente.py::test_las_casillas_se_rederivan_de_la_corrida_sellada`):
+
+- `casillas_de_esta_corrida` de v4.1.0 corre sobre una copia de `results/v3_7`.
+- El resultado son los mismos 22 nombres, en el mismo orden (igual a `crc.yaml`, `certificado.orden`).
+- Para las 22 coinciden también la fuente y el criterio, y para 21 el estado y el valor, byte a byte en JSON. La excepción es `corrida_unica`, que lleva el pid del proceso.
+- Es la prueba sobre las casillas que la corrida produce de verdad, no sobre casillas inventadas.
+
+**2. Constantes del caso = literales de v4.0.0** (mismo archivo): pruebas que fallan si `crc.yaml` cambia un valor. Cubren:
+
+- huella y tamaño del informe DIA-NN;
+- paneles mucosa, hígado, mucosa baja, H9 y RAI;
+- pares del suero;
+- sufijos y patrón de Tanaka;
+- las 16 entradas;
+- grupos y familias del contraste TMT;
+- patrón y tamaños de los crudos;
+- clases y n del ML.
+
+Además, las 60 corridas del suero dan el mismo grupo por prefijo y por SDRF (20/20/20). `build_plasma_metadata` da la misma tabla que v4.0.0.
+
+**3. Corrida completa `v3_7`: `main` (`ec077c7`) frente a la rama (`16f4921`)**, misma caja, mismos datos:
+
+- Las dos llegan hasta `h7` y se detienen igual en `h8`: `FileNotFoundError: h6_origen_celular.tsv`. Faltan la referencia unicelular del HPA y Pelka (`external/referencia_unicelular`), que no están en Zenodo, así que H6 queda `no_evaluable` y H8 lo da por supuesto. **El defecto también está en `main`** (no lo introduce la rama) y queda anotado como pendiente.
+- Resultado en las 83 salidas comunes:
+  - **54 ficheros idénticos byte a byte** y **21 JSON idénticos** salvo el bloque `sello` (commit y fecha).
+  - `multiverso*.json` sólo difiere en `r1_sha256`, que es la huella de `k1_sensibilidad_normalizacion.json`, un fichero que lleva el sello con el commit.
+  - `manifest_entradas.sha256` difiere porque la rama declara `config/casos/crc.yaml` como entrada 17.
+  - `h5` y las tablas de `h7` difieren sólo porque en la corrida de `main` falló la descarga de HGNC (curl, tiempo agotado, código 28). En la de la rama sí bajó, y su `h5` coincide numéricamente con el sellado.
+  - **Ninguna cifra cambia por el código.**
+- Frente a la carpeta sellada (`results/v3_7`, macOS/M4, Python 3.14.3): 68 ficheros iguales (18 byte a byte, 13 salvo sello y 37 numéricamente a 1e-9). Las diferencias tienen todas una causa que no es el código:
+  - insumos externos que faltan en esta caja: Pelka/HPA (H6 y H7), la fuente de K2 y los ortólogos UniProt del *entrapment*;
+  - permisos del fichero (`0o700` frente a `0o644`);
+  - la corrida incompleta (`changelog_numeros`, `corrida.json`);
+  - las probabilidades fuera de pliegue del ML (diferencia máxima 0,013 entre plataformas; los resúmenes `ml_*.json` coinciden).
+- Una corrida de la cabeza final de la rama queda en curso; su resultado va en la sección 8.
+
+**Qué no se pudo volver a correr aquí:**
+
+- H6, H8, H9, H10 y el cierre (GO, priorización y certificado completo), por falta de la referencia unicelular y el atlas del HPA, que no están en el depósito;
+- la preanalítica con los 60 crudos `.raw` (unos 65 GB);
+- `test_manifiesto_v1_existe_y_coincide`, porque los manifiestos v1/v2 del disco del autor no están en Zenodo. Falla igual en `main`.
+
+**Verificación del SHA-256 del contraste TMT en ejecución:** se comprobó con datos reales y con una prueba.
+
+- **Datos reales:** con los ficheros de Zenodo, `v3_7` pasa el control y calcula.
+- **Prueba** `test_v3_7_compara_la_huella_del_contraste_antes_de_calcular`: con un `cptac_unshared_treat.tsv` distinto, la etapa se detiene con `HuellaDistinta`.
+- **Por qué no basta un recálculo:** un `make certified` en Linux da los mismos conteos que el sellado (688 / 307…), pero no los mismos bytes (diferencia relativa ~4e-14). Por eso la corrida exige el fichero sellado.
 
 ---
 
 ## 6. Pruebas
 
-{{PRUEBAS}}
+| Suite | Resultado |
+|---|---|
+| `pytest` completo sin espacio de datos (como en CI) | **179 passed, 10 skipped**, 0 fallos (`main`: 153 passed, 10 skipped) |
+| `pytest` completo con el espacio de datos de Zenodo (`ONCOGO_CRC_DATA_WORKSPACE=ws-crc`) | 181 passed, 7 skipped, **1 failed**: `test_regresion_v1.py::test_manifiesto_v1_existe_y_coincide`. Falla igual en `main`: los manifiestos v1/v2 no están en Zenodo |
+| `ONCOGO_REGRESION_V1=1` (regresión v1 completa) | La reejecución reproduce los 7 números de v1; sólo falla el mismo test de manifiesto |
+| `ruff check src tests scripts` | Sin errores |
+| `make demo-pxd011804` (espacio vacío, árbol limpio) | Certificado `publicable`, 10/10 casillas, 8 s |
+
+Pruebas nuevas: `test_nucleo.py` (13), `test_caso_crc_equivalente.py` (8), `test_demo_pxd011804.py` (3) y `test_caso_pareado_tmt.py` (2).
 
 ---
 
@@ -308,4 +364,11 @@ Las cifras de la demo completa están en `config/casos/pxd011804_esperado.tsv` (
 
 ## 8. Pendientes
 
-{{PENDIENTES}}
+- **Push y PR:** ver el estado al final de este informe.
+- **`h8` sin `h6_origen_celular.tsv`:** cuando H6 queda `no_evaluable`, H8 se cae en vez de quedar `no_evaluable`. Está en `main` y en la rama; conviene corregirlo en otra rama, porque toca una pieza sellada.
+- **Insumos externos fuera de Zenodo:** la referencia unicelular (Pelka, HPA), el atlas del HPA para H10, los ortólogos UniProt y los manifiestos v1/v2. Para que un tercero repita la corrida completa, hay que depositarlos o documentar su descarga.
+- **Etiqueta v4.1.0:** no se creó. Le corresponde al autor después de revisar y fusionar.
+- **Núcleo genérico:** GO/GSEA, el multiverso, covariables y lotes siguen en el bloque CRC (trabajo futuro, declarado en la guía).
+- **Tesis:** aplicar D1–D8 (sección 2) y las guías de la sección 7.
+
+**Corrida de la cabeza final de la rama:** {{HEAD}}
