@@ -371,4 +371,6 @@ Pruebas nuevas: `test_nucleo.py` (13), `test_caso_crc_equivalente.py` (8), `test
 - **Núcleo genérico:** GO/GSEA, el multiverso, covariables y lotes siguen en el bloque CRC (trabajo futuro, declarado en la guía).
 - **Tesis:** aplicar D1–D8 (sección 2) y las guías de la sección 7.
 
-**Corrida de la cabeza final de la rama:** {{HEAD}}
+**Corrida de la cabeza final de la rama:** `5a9b9fe` (domingo 29-nov-2026, hora de Bogotá, UTC−5). `pytest` completo sin espacio de datos: **179 passed, 10 skipped, 0 failed** (2 deseleccionadas por marcador e2e). Las omisiones son esperadas: 4 por falta de `torch` (ESM-2), 4 de regresión v1 sin el espacio v1 montado, 1 por la librería de Frankenfield y 1 por el informe DIA-NN, que no está en el disco. `ruff check src tests scripts`: sin errores. `make demo-pxd011804` en un espacio vacío (`/tmp/ws-demo`): certificado **`publicable`**, 10/10 casillas en `pasa`, 9 s. No hizo falta ningún arreglo. El único commit posterior es este cierre del informe, que solo toca documentación.
+
+**Push y PR:** no se hizo push. La caja no tiene credenciales de GitHub para `git push` y el conector de GitHub no puede subir commits, solo abrir un PR desde una rama que ya esté en GitHub. La rama queda lista en local y empaquetada en `oncogo-v4.1.0-portabilidad.bundle` (`main..v4.1.0-portabilidad`). Para publicarla: `git fetch <bundle> v4.1.0-portabilidad:v4.1.0-portabilidad && git push origin v4.1.0-portabilidad`, y luego abrir el PR contra `main`.
