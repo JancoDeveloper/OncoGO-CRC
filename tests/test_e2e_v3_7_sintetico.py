@@ -29,6 +29,8 @@ def test_un_report_sintetico_detiene_la_etapa(tmp_path, monkeypatch):
     monkeypatch.setattr(v3_3_suero, "exigir_arbol_limpio", _no_exige)
     monkeypatch.setattr(v3_3_tejido, "exigir_arbol_limpio", _no_exige)
     monkeypatch.setattr(v3_7, "correr_tests", lambda _root, _salida: 0)
+    # v4.1.0 compara las huellas heredadas antes del suero; aquí no hay v1.
+    monkeypatch.setattr(v3_7, "exigir_huellas", lambda *_a, **_k: None)
     monkeypatch.delenv("ONCOGO_DATA_DIR", raising=False)
 
     settings = load_settings(data_workspace=tmp_path)
