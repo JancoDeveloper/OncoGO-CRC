@@ -319,6 +319,13 @@ def ejecutar(settings: Settings, salida: Path, sello: dict, prereg=None) -> dict
     sube_tejido = set(tanaka.loc[tanaka["significant"].astype(bool) & (tanaka["log2fc"] > 0), "gen"].str.upper())
     con_log = set(tanaka["gen"].str.upper())
     h6_path = salida / "h6_origen_celular.tsv"
+    if not h6_path.is_file():
+        payload = base | {
+            "estado": "no_evaluable",
+            "motivo": "H6 no escribió h6_origen_celular.tsv (no evaluable sin la referencia unicelular del HPA)",
+        }
+        volcar_json(payload, salida / "h8_carga_tumoral.json", sello)
+        return payload
     h6 = pd.read_csv(h6_path, sep="\t")
     epitelial = set(h6.loc[h6["clase"].eq("epitelial"), "gen"].str.upper())
     aguda = _fase_aguda(settings)
