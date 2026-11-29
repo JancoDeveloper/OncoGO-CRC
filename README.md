@@ -123,9 +123,10 @@ limita a anotar que no está. No hace falta instalarlo.
 El disco de datos se lee y no se modifica. Las salidas van a otro directorio.
 
 ```bash
-export ONCOGO_DATA_DIR=/Volumes/JANCODATA/OncoGO-CRC
-export ONCOGO_CRC_DATA_WORKSPACE=/Volumes/JANCODATA/OncoGO-CRC-v4-salidas
-export PIP_CACHE_DIR=/Volumes/JANCODATA/pip-cache
+# Rutas de ejemplo: el disco del autor era /Volumes/JANCODATA. Cámbialas por las tuyas.
+export ONCOGO_DATA_DIR=/ruta/al/disco/OncoGO-CRC
+export ONCOGO_CRC_DATA_WORKSPACE=/ruta/al/disco/OncoGO-CRC-v4-salidas
+export PIP_CACHE_DIR=/ruta/al/disco/pip-cache
 export TMPDIR=/tmp
 export COPYFILE_DISABLE=1
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.filemode GIT_CONFIG_VALUE_0=false

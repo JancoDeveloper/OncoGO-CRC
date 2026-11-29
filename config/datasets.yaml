@@ -17,7 +17,6 @@ datasets:
     # Unshared = péptidos no compartidos. No se mezcla con Log Ratio del mismo espécimen.
     quant_column_family: unshared_log_ratio
     # Fuente primaria PDC: estudio portal PDC000116 (Prospective Colon PNNL proteome, tumor/normal emparejado).
-    # Alternativa rápida (sin URLs firmadas): `oncogo-crc run --stage ingest_cptac` tras `pip install 'oncogo-crc[ingest]'`.
     download_real:
       enabled: true
       provider: pdc
