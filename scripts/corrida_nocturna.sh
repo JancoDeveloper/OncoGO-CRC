@@ -63,7 +63,11 @@ if [ -s "$EV/02-git-status-inicio.txt" ]; then log "árbol de git con cambios: v
 if [ ! -f "$EV/.hecho/10-espacio" ]; then
   mkdir -p "$CRUDOS"
   curl -fsSL --retry 5 -o "$EV/checksum_pride.txt" "$URL/checksum.txt" || { log "no se pudo bajar checksum.txt de PRIDE"; exit 4; }
-  grep -oE '[^/[:space:]]+\.raw' "$EV/checksum_pride.txt" | sort -u > "$EV/crudos_lista.txt"
+  # checksum.txt de PRIDE trae rutas de Windows (D:\...\CN_01_DIA.raw): solo el nombre.
+  tr '\\' '/' < "$EV/checksum_pride.txt" | grep -oE '[^/[:space:]]+\.raw' | sort -u > "$EV/crudos_lista.txt"
+  n=$(wc -l < "$EV/crudos_lista.txt" | tr -d ' ')
+  [ "$n" -eq 60 ] || { log "checksum.txt de PRIDE nombra $n crudos, se esperaban 60"; exit 4; }
+  cat "$EV/checksum_pride.txt" > "$CRUDOS/checksum.txt"
   falta=0; total=0
   while read -r f; do
     b=$(curl -fsIL "$URL/$f" | tr -d '\r' | awk 'tolower($1)=="content-length:"{v=$2} END{print v+0}')
@@ -99,7 +103,6 @@ bajar() {  # $1 = nombre del crudo
   echo "FALLA $f"; return 1
 }
 descargar_crudos() {
-  cat "$EV/checksum_pride.txt" > "$CRUDOS/checksum.txt" || return 1
   xargs -P "$PARALELO" -n 1 bash -c 'bajar "$0"' < "$EV/crudos_lista.txt"
 }
 export -f bajar; export CRUDOS URL
