@@ -5,8 +5,10 @@ title: >-
 message: >-
   Si usas este repositorio, cita la versión 4.1.0. La corrida numérica sellada
   que usa la tesis es la etiqueta v3.7-final (commit 71b310a3, 11 de noviembre
-  de 2026). El código no tiene DOI. Las entradas que no están en git están en
-  el conjunto de datos 10.5281/zenodo.24398807 (licencia CC-BY-4.0).
+  de 2026). El código de la versión 4.1.0 tiene el DOI 10.5281/zenodo.24692396; el DOI de
+  concepto 10.5281/zenodo.24692395 reúne todas las versiones archivadas en Zenodo. Las
+  entradas que no están en git están en el conjunto de datos
+  10.5281/zenodo.24398807 (licencia CC-BY-4.0).
 type: software
 authors:
   - family-names: Polanco Franco
@@ -14,6 +16,14 @@ authors:
 repository-code: https://github.com/JancoDeveloper/OncoGO-CRC
 version: 4.1.0
 date-released: 2026-11-30
+doi: 10.5281/zenodo.24692396
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24692396
+    description: DOI de la versión 4.1.0 del código (Zenodo).
+  - type: doi
+    value: 10.5281/zenodo.24692395
+    description: DOI de concepto del código (todas las versiones).
 license: MIT
 keywords:
   - bioinformatics workflow
@@ -22,7 +32,7 @@ keywords:
   - colorectal cancer
   - serum
 references:
-  - type: dataset
+  - type: data
     title: >-
       OncoGO-CRC: entradas de la corrida sellada v3.7 (matriz CPTAC PDC000116
       y archivos certificados)
