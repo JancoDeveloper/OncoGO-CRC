@@ -14,7 +14,7 @@ export GIT_CONFIG_COUNT := 1
 export GIT_CONFIG_KEY_0 := core.filemode
 export GIT_CONFIG_VALUE_0 := false
 
-.PHONY: install lint test test-e2e datos descargar verificar-datos certified regresion-v1 crudos-v3-7 v3-7 all-v3-7 verificar verificar-local hpa descargar-caso caso demo-pxd011804
+.PHONY: install lint test test-e2e datos descargar verificar-datos certified regresion-v1 crudos-v3-7 v3-7 all-v3-7 verificar verificar-local hpa descargar-caso caso demo-pxd011804 demo-pxd018830
 
 install:
 	python3 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin/pip install -e ".[dev]"
@@ -75,3 +75,8 @@ caso:
 # Demo de portabilidad: colangiocarcinoma en suero, PRIDE PXD011804 (CC0, 3,3 MB).
 demo-pxd011804:
 	$(MAKE) descargar-caso caso CASO=pxd011804
+
+# Portabilidad: cáncer de mama en tejido, PRIDE PXD018830 (CC0, 50,2 MB, MaxQuant LFQ).
+demo-pxd018830:
+	$(MAKE) descargar-caso caso CASO=pxd018830
+
