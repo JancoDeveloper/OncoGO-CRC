@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oncogo-crc"
-version = "4.1.0.dev0"
+version = "4.1.0"
 description = "Flujo de trabajo bioinformático reproducible para proteómica de tejido y suero. Caso de estudio: cáncer colorrectal (corrida v3.7)."
 readme = "README.md"
 requires-python = ">=3.10,<3.15"

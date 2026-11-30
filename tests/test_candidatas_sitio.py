@@ -91,7 +91,7 @@ def test_la_matriz_no_inventa_el_enriquecimiento_de_la_lista():
     assert set(genes).isdisjoint(lideres)
 
 
-def test_los_enlaces_de_github_apuntan_a_v4_0_0_o_a_main():
+def test_los_enlaces_de_github_apuntan_a_una_etiqueta_v4_o_a_main():
     texto = "\n".join(path.read_text(encoding="utf-8") for path in WEB.glob("*.html"))
     assert "v3.7-final" not in texto
     assert "tree/v3.7" not in texto
@@ -100,11 +100,12 @@ def test_los_enlaces_de_github_apuntan_a_v4_0_0_o_a_main():
     for tipo, ref, ruta in hallados:
         if not tipo:
             continue
-        assert ref in {"v4.0.0", "main"}, ref
+        assert ref in {"v4.0.0", "v4.1.0", "main"}, ref
         if not ruta:
             continue
-        # Un enlace a main tiene que existir en el árbol que se publica (HEAD); uno a v4.0.0, en la etiqueta.
-        arbol = "v4.0.0" if ref == "v4.0.0" else "HEAD"
+        # Un enlace a una etiqueta tiene que existir en ella; a main, o a v4.1.0 antes de crearla, en HEAD.
+        existe = subprocess.run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{ref}"], cwd=REPO, capture_output=True)
+        arbol = ref if ref != "main" and existe.returncode == 0 else "HEAD"
         subprocess.run(["git", "cat-file", "-e", f"{arbol}:{ruta}"], cwd=REPO, check=True)
 
 

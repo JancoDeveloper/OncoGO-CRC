@@ -1,8 +1,8 @@
 # Changelog
 
-## 4.1.0 — en `main`, sin etiqueta
+## 4.1.0 — 2026-11-30
 
-Sin etiqueta. No cambia la corrida sellada `results/v3_7` ni sus 22 casillas:
+No cambia la corrida sellada `results/v3_7` ni sus 22 casillas:
 `tests/test_caso_crc_equivalente.py` vuelve a derivar las casillas desde esa
 carpeta y obtiene los mismos nombres, fuentes, criterios, estados y valores.
 
