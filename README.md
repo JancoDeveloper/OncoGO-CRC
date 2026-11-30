@@ -1,5 +1,7 @@
 # OncoGO-CRC 4.1.0
 
+[![DOI del código](https://zenodo.org/badge/DOI/10.5281/zenodo.24692396.svg)](https://doi.org/10.5281/zenodo.24692396)
+
 Flujo de trabajo bioinformático reproducible para analizar proteómica pública
 de tejido y de suero. El cáncer colorrectal es el caso de estudio. El
 repositorio contiene el código de la corrida v3.7, su configuración, las
@@ -223,8 +225,10 @@ No hay integración continua. La verificación de la corrida es local, con
 
 ## Cita
 
-El código de esta limpieza no tiene DOI. Para citarlo, `CITATION.cff`
-(versión 4.1.0). Para los números de la tesis, la etiqueta `v3.7-final`.
+El código de la versión 4.1.0 tiene DOI [10.5281/zenodo.24692396](https://doi.org/10.5281/zenodo.24692396)
+(registro <https://zenodo.org/records/24692396>); el DOI de concepto
+[10.5281/zenodo.24692395](https://doi.org/10.5281/zenodo.24692395) reúne todas las versiones. Para
+citarlo, `CITATION.cff` (versión 4.1.0). Para los números de la tesis, la etiqueta `v3.7-final`.
 Las entradas que no están en git (matriz CPTAC derivada de PDC000116,
 ficheros certificados y embeddings ESM-2) tienen DOI
 [10.5281/zenodo.24398807](https://doi.org/10.5281/zenodo.24398807),

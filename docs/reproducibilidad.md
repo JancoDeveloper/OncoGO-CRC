@@ -31,6 +31,11 @@ Dos ejecuciones completas en el equipo del autor se comparan en
 corrida. No se edita: forma parte de la referencia. Una corrida nueva escribe
 su propio `tests.txt` en el workspace.
 
+El código de la versión 4.1.0 está archivado en Zenodo con DOI
+[10.5281/zenodo.24692396](https://doi.org/10.5281/zenodo.24692396) (DOI de concepto, para todas las
+versiones: [10.5281/zenodo.24692395](https://doi.org/10.5281/zenodo.24692395)). Es un registro distinto del
+depósito de datos que sigue.
+
 `make descargar` trae, desde el depósito
 [10.5281/zenodo.24398807](https://doi.org/10.5281/zenodo.24398807)
 (CC-BY-4.0), y comprueba el SHA-256:
