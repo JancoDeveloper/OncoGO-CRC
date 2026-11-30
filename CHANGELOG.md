@@ -28,6 +28,21 @@ carpeta y obtiene los mismos nombres, fuentes, criterios, estados y valores.
   de `f88eec3`. El commit `4c9b873` (20 de noviembre, después del sello) sólo
   cambió `paths` (quitó la ruta del disco del autor y añadió `data_dir`), por eso
   el árbol da `1c4b4c88…`. No se vuelve a sellar: la corrida sellada usó la versión anterior.
+- Verificación en el Mac sin el disco de datos (29 y 30 de noviembre de 2026):
+  - `v3_7` se detiene al empezar (`FaltanInsumos`) si faltan los 60 crudos de
+    PXD055218, `external/pxd055218_metadata`, la referencia unicelular del HPA o
+    `blood_pea_disease_de.tsv.zip`, y nombra lo que falta. Antes corría unos
+    16 minutos y caía en explicación con `KeyError: 'crudo'`.
+    `ONCOGO_V37_PARCIAL=1` corre las piezas posibles sin certificado.
+  - H8 queda `no_evaluable` si H6 no escribió `h6_origen_celular.tsv`.
+  - `verificar-datos` informa `config.yaml` como diferencia documentada (solo la
+    huella exacta `1c4b4c88…`).
+  - `test_manifiesto_v1_existe_y_coincide` se omite con motivo si los manifiestos
+    v1/v2 no están en el workspace (viven en el disco de datos).
+  - El test e2e ya no choca con la comparación de huellas heredadas.
+  - `scripts/download/pxd055218_crudos.py` reanuda descargas parciales.
+  - `scripts/corrida_nocturna.sh` (corrida completa en un disco externo, reanudable)
+    y `scripts/resumen_evidencias.py` (arma `RESUMEN-EVIDENCIAS.md`).
 
 ## 4.0.0 — 2026-11-20
 
