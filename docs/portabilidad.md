@@ -1,6 +1,6 @@
 # Portabilidad y reproducibilidad: tres conjuntos públicos
 
-Estado de `main` el 30 de noviembre de 2026 (versión 4.1.0 sin etiqueta).
+Versión 4.1.0 (etiqueta `v4.1.0`, 30 de noviembre de 2026).
 Cada cifra de esta página sale de un fichero de salida o de un log de las
 corridas de ese día; la fuente está al lado. Lo que no se ha probado está
 marcado como tal al final.
@@ -213,4 +213,3 @@ distinta (tejido).
   núcleo compara dos grupos.
 - Las ejecuciones de este documento se hicieron en un solo equipo (macOS,
   Apple M4). No hay integración continua.
-- La etiqueta v4.1.0 no existe todavía.

@@ -1,4 +1,4 @@
-# OncoGO-CRC 4.0.0
+# OncoGO-CRC 4.1.0
 
 Flujo de trabajo bioinformático reproducible para analizar proteómica pública
 de tejido y de suero. El cáncer colorrectal es el caso de estudio. El
@@ -26,7 +26,7 @@ su interpretación.
 La corrida numérica sellada es la etiqueta
 [`v3.7-final`](https://github.com/JancoDeveloper/OncoGO-CRC/tree/v3.7-final)
 (commit `595118ae`; el sello de la ejecución es `71b310a3`, 11 de noviembre
-de 2026, Python 3.14.3). Esta versión 4.0.0 no reescribe esa historia.
+de 2026, Python 3.14.3). Las versiones 4.0.0 y 4.1.0 no reescriben esa historia.
 
 ## Qué hay aquí
 
@@ -43,7 +43,7 @@ de 2026, Python 3.14.3). Esta versión 4.0.0 no reescribe esa historia.
 
 ## Portabilidad: tres conjuntos públicos
 
-Desde la versión 4.1.0 (en `main`, sin etiqueta) el flujo tiene un núcleo
+Desde la versión 4.1.0 (etiqueta `v4.1.0`) el flujo tiene un núcleo
 genérico (`src/oncogo_crc/nucleo/` y la etapa `caso`) y un fichero por caso
 (`config/casos/<id>.yaml`). Se comprobó el 30 de noviembre de 2026 con tres
 conjuntos de PRIDE:
@@ -224,7 +224,7 @@ No hay integración continua. La verificación de la corrida es local, con
 ## Cita
 
 El código de esta limpieza no tiene DOI. Para citarlo, `CITATION.cff`
-(versión 4.0.0). Para los números de la tesis, la etiqueta `v3.7-final`.
+(versión 4.1.0). Para los números de la tesis, la etiqueta `v3.7-final`.
 Las entradas que no están en git (matriz CPTAC derivada de PDC000116,
 ficheros certificados y embeddings ESM-2) tienen DOI
 [10.5281/zenodo.24398807](https://doi.org/10.5281/zenodo.24398807),
