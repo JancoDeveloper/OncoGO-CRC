@@ -72,6 +72,7 @@ entradas:
   - data/raw/pxd018830/proteinGroups.txt
   - config/casos/sdrf/pxd018830.sdrf.tsv
   - config/casos/pxd018830.yaml
+  - config/casos/pxd018830_esperado.tsv
   - metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv
 
 # Se comparan al empezar; si no coinciden, la corrida no sigue.
@@ -80,8 +81,8 @@ entradas_heredadas:
   config/casos/sdrf/pxd018830.sdrf.tsv: f4362e9cb6090465c8c7f1a060c3e87aafdb736d6b4a2f7bc965b548444f2036
 
 certificado:
-  nucleo: [entradas, sellos, corrida_unica, tests]
+  nucleo: [entradas, sellos, corrida_unica, reproduce, tests]
   caso: [diseno, tumor_frente_a_sanos, cordura]
-  orden: [entradas, sellos, corrida_unica, diseno, tumor_frente_a_sanos, cordura, tests]
-  # Las cifras de reproduce (esperado.tsv) se añaden tras la primera corrida aceptada.
+  orden: [entradas, sellos, corrida_unica, diseno, tumor_frente_a_sanos, cordura, reproduce, tests]
+  esperado: config/casos/pxd018830_esperado.tsv
   tests: [tests/test_nucleo.py, tests/test_caso_pxd018830.py]

@@ -1,0 +1,12 @@
+metrica	valor	fichero	campo	tolerancia
+filas_leidas	7374	matriz.json	filas_leidas	0
+filas_finales	7159	matriz.json	filas_finales	0
+proteinas_con_gen_unico	6453	matriz.json	proteinas_con_gen_unico	0
+tumor_frente_a_sanos_n_evaluables	2091	contrastes.json	contrastes.tumor_frente_a_sanos.n_evaluables	0
+tumor_frente_a_sanos_diferente	82	contrastes.json	contrastes.tumor_frente_a_sanos.diferente	0
+tumor_frente_a_sanos_equivalente	0	contrastes.json	contrastes.tumor_frente_a_sanos.equivalente	0
+tumor_frente_a_sanos_indeterminada	7077	contrastes.json	contrastes.tumor_frente_a_sanos.indeterminada	0
+tumor_frente_a_sanos_conflicto	0	contrastes.json	contrastes.tumor_frente_a_sanos.conflicto	0
+spta1_log2fc_tumor_sanos	-7.375689306937023	contraste_tumor_frente_a_sanos.tsv	uniprot=P02549|log2fc	1e-9
+tumor_frente_a_sanos_spearman_welch	0.9676687954775054	cordura.json	contrastes.tumor_frente_a_sanos.spearman_t_moderada_vs_welch	1e-9
+tumor_frente_a_sanos_welch_que_treat_no_ve	146	cordura.json	contrastes.tumor_frente_a_sanos.welch_que_treat_no_ve	0
