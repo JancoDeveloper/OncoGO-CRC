@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from oncogo_crc.caso import caso_de
 from oncogo_crc.settings import Settings
 from oncogo_crc.v3.salida import volcar_json, volcar_tsv
 
@@ -50,9 +51,9 @@ def ejecutar(settings: Settings, salida: Path, sello: dict, prereg, universo: li
 
     tanaka = salida / "k1_primario_frente_a_mucosa.tsv"
     uni = settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv")
-    grupos = settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt")
+    grupos = settings.resolve(caso_de(settings).tejido_lfq_protein_groups())
     if tanaka.is_file() and uni.is_file() and grupos.is_file():
-        from oncogo_crc.v3.genes_tanaka import gen_unico, mapa_genes
+        from oncogo_crc.nucleo.mapeo_gen_unico import gen_unico, mapa_genes
         mapa = mapa_genes(grupos, uni)
         bloque = pd.read_csv(tanaka, sep="\t")
         bloque["gen"] = bloque["protein_id"].map(lambda pid: gen_unico(pid, mapa))

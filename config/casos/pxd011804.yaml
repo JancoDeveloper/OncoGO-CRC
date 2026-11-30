@@ -1,0 +1,93 @@
+# Caso de demostración de portabilidad: colangiocarcinoma en suero.
+#
+# PXD011804 (PRIDE, CC0). Duangkumpha K. et al. «Discovery and Qualification
+# of Serum Protein Biomarker Candidates for Cholangiocarcinoma Diagnosis».
+# J Proteome Res 2019;18(9):3305–3316. doi:10.1021/acs.jproteome.9b00242.
+# 30 sueros depletados (10 colangiocarcinoma, 10 fibrosis periductal, 10 sanos),
+# TripleTOF 5600, DDA, MaxQuant 1.6.0.16 con LFQ.
+#
+# Este fichero es también el plan de análisis del caso (se sella como
+# preregistro). No se toca código del núcleo para correrlo: `make demo-pxd011804`.
+
+id: pxd011804
+tipo: generico
+nombre: "Colangiocarcinoma: suero depletado, LFQ de MaxQuant (PXD011804)"
+enfermedad: cholangiocarcinoma
+tejido: blood serum
+plataforma: maxquant_lfq
+preregistro: config/casos/pxd011804.yaml
+
+# Descargas (scripts/descargar_caso.py). La huella es la del fichero de PRIDE
+# el 29-nov-2026; PRIDE publica además su SHA-1.
+fuentes:
+  - rel: data/raw/pxd011804/proteinGroups.txt
+    url: "https://ftp.pride.ebi.ac.uk/pride/data/archive/2019/08/PXD011804/proteinGroups.txt"
+    sha256: beb740f36fb177647d23bf2bd7e26df21b23b0f3bdc14b9c5cc88686cca9bf26
+    sha1_pride: df3962f82b2bcd61abc4f8a6a54f2c15791f63d2
+    bytes: 3325792
+    licencia: CC0
+
+matriz:
+  formato: maxquant_protein_groups
+  ruta: data/raw/pxd011804/proteinGroups.txt
+  id_columna: "Protein IDs"
+  quitar_marcas: true
+  min_peptidos_unicos: 0
+
+# Base de anotación: UniProt revisada humana → símbolo de gen. Hallazgo: este
+# proteinGroups.txt no trae «Gene names» ni «Fasta headers» (TripleTOF,
+# MaxQuant 1.6.0.16; la cabecera FASTA va pegada al identificador), así que
+# sin este mapa ningún grupo tendría gen.
+anotacion:
+  mapa_uniprot: metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv
+
+# Diseño desde el SDRF comunitario de PRIDE (copia versionada; origen:
+# https://ftp.pride.ebi.ac.uk/pride/data/archive/2019/08/PXD011804/PXD011804_community_annotated.sdrf.tsv,
+# sha256 f1de867d47693a8301a15b7a1ffdcb6dc7fe34b4470af3dcad4a1d3f642e859c).
+diseno:
+  sdrf: config/casos/sdrf/pxd011804.sdrf.tsv
+  columna_grupo: "factor value[disease]"
+  columna_muestra: "assay name"
+  quitar: "^Serum_"
+  plantilla_columna: "LFQ intensity {muestra}"
+  renombrar:
+    cholangiocarcinoma: cca
+    normal: healthy
+  # Hallazgo: el SDRF comunitario anota las 10 muestras Serum_PDF* con
+  # disease = «not available». El depósito y el artículo dicen que son
+  # fibrosis periductal. Se asigna por el nombre de la muestra y queda
+  # anotado (origen_grupo = regla_del_caso) en diseno.tsv.
+  asignar:
+    - {patron: "^Serum_PDF\\d+$", grupo: periductal_fibrosis}
+
+analisis:
+  normalizacion: ninguna        # LFQ de MaxQuant ya está normalizado entre muestras
+  alpha: 0.05
+  treat_lfc: 0.585              # log2(1,5), el mismo margen que la corrida CRC
+  min_n: 3
+  contrastes:
+    cca_frente_a_sanos: [cca, healthy]
+    cca_frente_a_fibrosis: [cca, periductal_fibrosis]
+    fibrosis_frente_a_sanos: [periductal_fibrosis, healthy]
+  # Control de cordura: t de Welch ordinaria + BH (sin moderar ni TREAT).
+  cordura: welch_bh
+
+entradas:
+  - data/raw/pxd011804/proteinGroups.txt
+  - config/casos/sdrf/pxd011804.sdrf.tsv
+  - config/casos/pxd011804.yaml
+  - config/casos/pxd011804_esperado.tsv
+  - metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv
+
+# Se comparan al empezar; si no coinciden, la corrida no sigue.
+entradas_heredadas:
+  data/raw/pxd011804/proteinGroups.txt: beb740f36fb177647d23bf2bd7e26df21b23b0f3bdc14b9c5cc88686cca9bf26
+  config/casos/sdrf/pxd011804.sdrf.tsv: f1de867d47693a8301a15b7a1ffdcb6dc7fe34b4470af3dcad4a1d3f642e859c
+
+certificado:
+  nucleo: [entradas, sellos, corrida_unica, reproduce, tests]
+  caso: [diseno, cca_frente_a_sanos, cca_frente_a_fibrosis, fibrosis_frente_a_sanos, cordura]
+  orden: [entradas, sellos, corrida_unica, diseno, cca_frente_a_sanos, cca_frente_a_fibrosis, fibrosis_frente_a_sanos, cordura, reproduce, tests]
+  esperado: config/casos/pxd011804_esperado.tsv
+  # Pruebas del núcleo que corre la etapa (no toda la suite: evita la recursión).
+  tests: [tests/test_nucleo.py, tests/test_demo_pxd011804.py]

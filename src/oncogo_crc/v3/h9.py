@@ -9,10 +9,12 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
+from oncogo_crc.caso import caso_crc
 from oncogo_crc.settings import Settings
 from oncogo_crc.v3.salida import volcar_json, volcar_tsv
 
-PROTEINAS = ("SAA1", "LBP", "LRG1", "CEACAM5")
+# Panel del caso (paneles.h9_proteinas). v4.0.0: ("SAA1", "LBP", "LRG1", "CEACAM5").
+PROTEINAS = caso_crc().panel("h9_proteinas")
 
 
 def wald(beta_x: float, se_x: float, beta_y: float, se_y: float) -> dict:

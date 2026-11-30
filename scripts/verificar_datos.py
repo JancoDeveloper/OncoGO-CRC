@@ -12,6 +12,15 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 
+# Diferencias ya documentadas: no se resella la huella de la corrida (falsearía
+# la procedencia), pero la huella actual tiene que ser exactamente esta.
+DOCUMENTADAS = {
+    "config/config.yaml": (
+        "1c4b4c882f64770db75f2d46b7b9b97de94a33a47639167d9eb7f63ff3b9820f",
+        "4c9b873 solo cambió paths (data_workspace vacío y data_dir); ver CHANGELOG 4.1.0",
+    ),
+}
+
 
 def sha256(path: Path) -> str:
     resumen = hashlib.sha256()
@@ -46,7 +55,9 @@ def main() -> int:
             fallos += 1
             continue
         hallado = sha256(path)
-        if hallado != digest:
+        if hallado != digest and DOCUMENTADAS.get(rel, ("", ""))[0] == hallado:
+            print(f"documentado  {rel}: {DOCUMENTADAS[rel][1]}")
+        elif hallado != digest:
             print(f"DISTINTO  {rel}")
             fallos += 1
         else:

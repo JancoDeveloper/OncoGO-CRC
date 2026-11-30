@@ -7,16 +7,18 @@ import json
 import numpy as np
 import pandas as pd
 
+from oncogo_crc.caso import caso_crc, caso_de
 from oncogo_crc.settings import Settings
 from oncogo_crc.stages.v3_3_tejido import ids_descartados
 from oncogo_crc.utils.moderated import moderate_table, paired_observed_stats
 from oncogo_crc.v3.etiquetas import _pares, filas_desde_columnas, matriz_log2_lfq
-from oncogo_crc.v3.genes_tanaka import filas_de_gen, mapa_genes
+from oncogo_crc.nucleo.mapeo_gen_unico import filas_de_gen, mapa_genes
 from oncogo_crc.v3.prereg import PreregistroV3
 from oncogo_crc.utils.sello import exigir_arbol_limpio, hacer_sello
 from oncogo_crc.v3.salida import carpeta, exigir_vigente, manifiesto_congelado, volcar_json, volcar_tsv
 
-MUCOSA_BAJA = ("CA1", "AQP8", "SLC26A3", "GUCA2A")
+# Panel del caso (paneles.mucosa_baja). v4.0.0: ("CA1", "AQP8", "SLC26A3", "GUCA2A").
+MUCOSA_BAJA = caso_crc().panel("mucosa_baja")
 N_PERMUTACIONES = 200
 SEMILLA_PERMUTACION = 20260914 + 701
 
@@ -36,7 +38,7 @@ def _genes_bajos(settings: Settings, salida) -> list[dict]:
     contraste = pd.read_csv(salida / "k1_primario_frente_a_mucosa.tsv", sep="\t")
     contraste["log2fc"] = pd.to_numeric(contraste["log2fc"], errors="coerce")
     mapa = mapa_genes(
-        settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt"),
+        settings.resolve(caso_de(settings).tejido_lfq_protein_groups()),
         settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv"),
     )
     columna_n = next((c for c in ("n_obs", "n_pares_observados", "n_pares") if c in contraste.columns), None)
@@ -69,7 +71,7 @@ def _genes_bajos(settings: Settings, salida) -> list[dict]:
 def _permutacion(settings: Settings, prereg: PreregistroV3) -> dict:
     ds = settings.datasets["datasets"]["pride_crc_meta"]
     cruda = pd.read_csv(settings.resolve(ds["matrix_path"]), sep="\t", low_memory=False)
-    grupos = settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt")
+    grupos = settings.resolve(caso_de(settings).tejido_lfq_protein_groups())
     flags = None
     if grupos.is_file():
         flags = pd.read_csv(

@@ -28,6 +28,14 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Genera datos sintéticos y metadatos runtime para validar el flujo sin CPTAC/PRIDE.",
     )
+    runp.add_argument(
+        "--caso",
+        default=None,
+        help=(
+            "Caso de estudio: id (crc, pxd011804) o ruta a config/casos/<id>.yaml. "
+            "Por defecto ONCOGO_CASO o crc. La etapa `caso` corre un caso genérico."
+        ),
+    )
     runp.add_argument("--root", type=Path, default=None, help="Raíz del repositorio (por defecto: auto-detectada).")
     runp.add_argument(
         "--data-workspace",
@@ -58,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
         demo=args.demo,
         data_workspace=args.data_workspace,
         data_dir=args.data_dir,
+        caso=args.caso,
     )
     if args.stage == "all":
         order = [s for s in STAGE_ORDER if s not in EXCLUDED_FROM_ALL]

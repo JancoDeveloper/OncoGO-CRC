@@ -102,7 +102,7 @@ def main() -> int:
         "GIT_CONFIG_VALUE_0": "false",
         "ONCOGO_DATA_DIR": str(args.datos),
         "ONCOGO_CRC_DATA_WORKSPACE": str(args.salidas),
-        "TMPDIR": env.get("TMPDIR", "/Volumes/JANCODATA/tmp"),
+        "TMPDIR": env.get("TMPDIR", "/tmp"),
     })
     informe = RAIZ / "reports" / f"verificacion_local_{args.fecha}.md"
     hashes = args.salidas / "reports" / "hashes_entrada.tsv"

@@ -12,10 +12,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from oncogo_crc.caso import caso_de
 from oncogo_crc.settings import Settings
 from oncogo_crc.utils.moderated import moderate_table, paired_observed_stats
 from oncogo_crc.v3.concordancia import concordancia_de_signo
-from oncogo_crc.v3.genes_tanaka import gen_unico, mapa_genes
+from oncogo_crc.nucleo.mapeo_gen_unico import gen_unico, mapa_genes
 from oncogo_crc.v3.prereg import PreregistroV3
 from oncogo_crc.v3.salida import entrada_v3, volcar_json, volcar_tsv
 
@@ -297,7 +298,7 @@ def ejecutar(settings: Settings, salida: Path, sello: dict, prereg: PreregistroV
         concordancia_k1 = float(bloque_k1["estimacion"])
     tanaka = pd.read_csv(entrada_v3(settings, salida, "k1_primario_frente_a_mucosa.tsv"), sep="\t")
     mapa_tejido = mapa_genes(
-        settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt"),
+        settings.resolve(caso_de(settings).tejido_lfq_protein_groups()),
         settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv"),
     )
     tanaka = tanaka.assign(gen=tanaka["protein_id"].map(lambda pid: gen_unico(pid, mapa_tejido)))

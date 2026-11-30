@@ -123,9 +123,10 @@ limita a anotar que no está. No hace falta instalarlo.
 El disco de datos se lee y no se modifica. Las salidas van a otro directorio.
 
 ```bash
-export ONCOGO_DATA_DIR=/Volumes/JANCODATA/OncoGO-CRC
-export ONCOGO_CRC_DATA_WORKSPACE=/Volumes/JANCODATA/OncoGO-CRC-v4-salidas
-export PIP_CACHE_DIR=/Volumes/JANCODATA/pip-cache
+# Rutas de ejemplo: el disco del autor era /Volumes/JANCODATA. Cámbialas por las tuyas.
+export ONCOGO_DATA_DIR=/ruta/al/disco/OncoGO-CRC
+export ONCOGO_CRC_DATA_WORKSPACE=/ruta/al/disco/OncoGO-CRC-v4-salidas
+export PIP_CACHE_DIR=/ruta/al/disco/pip-cache
 export TMPDIR=/tmp
 export COPYFILE_DISABLE=1
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.filemode GIT_CONFIG_VALUE_0=false
@@ -171,6 +172,24 @@ El SHA-1 de los 60 crudos, sin descargar, tardó 737 s. `pip install` usa
 `make crudos-v3-7` no se usa contra el disco
 de datos: si un SHA-1 no coincide, ese target descarga el crudo y mueve el
 viejo a `cuarentena/` dentro de la carpeta de crudos.
+
+## Corrida completa en un disco externo
+
+```bash
+caffeinate -i bash scripts/corrida_nocturna.sh /Volumes/JANCODATA/OncoGO-CRC
+```
+
+Lee de `<disco>/OncoGO-CRC` y escribe en `<disco>/OncoGO-CRC-corrida-<fecha>`
+(o en el segundo argumento). Comprueba el espacio libre frente a lo que falta de
+los 60 crudos (tamaños de PRIDE) más `MARGEN_GB` (10), completa `make datos`,
+baja los crudos que falten en paralelo (`PARALELO`, 4) y reanudables
+(`curl -C -`), comprueba SHA-1 y huellas, corre lint, pruebas, e2e, regresión v1,
+`v3_7`, `make verificar`, la comparación fichero a fichero y la demo dos veces,
+y deja en `evidencias/` un log por paso, `pasos.tsv` (exit y segundos), los
+SHA-256 de las salidas y `RESUMEN-EVIDENCIAS.md`. Si se corta, relanzar la misma
+línea: salta los pasos ya hechos. No corre `make hpa` (la tabla del HPA cambia
+con cada versión del atlas). Ignora `._*` de ExFAT. El árbol de git tiene que
+estar limpio: usar un worktree sin ficheros sin rastrear.
 
 ## Pruebas
 

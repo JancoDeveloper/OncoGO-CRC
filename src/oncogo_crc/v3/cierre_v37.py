@@ -4,10 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import subprocess
-import sys
-import time
 from pathlib import Path
 
 import numpy as np
@@ -15,33 +12,29 @@ import pandas as pd
 import yaml
 from scipy.stats import beta, spearmanr
 
-from oncogo_crc.utils.sello import escribir_sello
+from oncogo_crc.caso import caso_crc, caso_de
+from oncogo_crc.nucleo import certificado as _cert
+from oncogo_crc.nucleo.certificado import (  # noqa: F401  (se reexportan: v3_7 y las pruebas los importan de aquí)
+    CAMPOS_SELLO,
+    _leer_campo,
+    comparar_esperado,
+    correr_tests,
+    emitir,
+    escribir_corrida,
+    sellos_coinciden,
+    unificar_sellos,
+)
+from oncogo_crc.nucleo.integridad import escribir_manifiesto
+from oncogo_crc.v3.ml_suero import PREFIJO_NEGATIVA, PREFIJO_POSITIVA
 from oncogo_crc.v3.salida import volcar_json, volcar_tsv
 
 PERMITIDOS_AL_EMPEZAR = {"crudos_integridad.tsv", "crudos_integridad.tsv.sello.json"}
-CAMPOS_SELLO = (
-    "commit", "arbol_limpio", "sha256_preregistro", "sha256_enmiendas",
-    "sha256_manifest_entradas", "etapa",
-)
-OBJETIVOS_RAI = (("BAIAP3", "O94812"), ("CEACAM5", "P06731"))
-ENTRADAS = (
-    "data/raw/plasma/DIA-NN_report.tsv",
-    "results/certified/cptac_unshared_treat.tsv",
-    "results/certified/inference_audit.json",
-    "results/certification/certificado_resumen.json",
-    "metadata/gene_ontology/go_gene_long.tsv",
-    "metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv",
-    "data/raw/pride/Cohort1_proteinGroups.txt",
-    "external/hpa/hpa_concentracion_sangre.tsv",
-    "external/modelos/h7_esm2_embeddings.tsv",
-    "external/modelos/h7_esm2_embeddings.tsv.sello.json",
-    "external/modelos/h7_esm2_omitidas.tsv",
-    "external/modelos/h7_esm2_omitidas.tsv.sello.json",
-    "config/preregistro_v3.yaml",
-    "config/config.yaml",
-    "config/entradas_v3_7.yaml",
-    "config/esperado_v3_7.tsv",
-)
+# Lo propio del caso viene de config/casos/crc.yaml. Valores de v4.0.0:
+# OBJETIVOS_RAI = (("BAIAP3", "O94812"), ("CEACAM5", "P06731")) y las 16 ENTRADAS
+# (la 17.ª, config/casos/crc.yaml, entra en v4.1.0).
+_CRC = caso_crc()
+OBJETIVOS_RAI = tuple((str(g), str(a)) for g, a in _CRC.get("paneles.objetivos_rai"))
+ENTRADAS = _CRC.entradas()
 PASOS = (
     "1. diferencial certificada en CPTAC (TREAT)",
     "2. medida en Tanaka P frente a N y con el mismo signo",
@@ -84,52 +77,7 @@ def _sha256(path: Path) -> str:
     return resumen.hexdigest()
 
 
-def sellos_coinciden(salida: Path) -> dict:
-    sellos = sorted(path for path in salida.glob("*.sello.json") if not path.name.startswith("._"))
-    if not sellos:
-        return {"estado": "falla", "motivo": "no hay sellos", "n": 0}
-    claves = []
-    for path in sellos:
-        datos = json.loads(path.read_text(encoding="utf-8"))
-        claves.append(tuple(datos.get(campo) for campo in CAMPOS_SELLO))
-    if len(set(claves)) != 1 or claves[0][4] in (None, "") or claves[0][5] != "v3_7":
-        return {"estado": "falla", "n": len(sellos), "motivo": "commit, manifiesto o etapa distintos"}
-    return {"estado": "pasa", "n": len(sellos)}
 
-
-def unificar_sellos(salida: Path, sello: dict) -> None:
-    for path in salida.glob("*.sello.json"):
-        if path.name.startswith("._"):
-            continue
-        escribir_sello(path, sello)
-    escribir_sello(salida / "sello_corrida.json", sello)
-
-
-def emitir(casillas: list[dict], prohibidas: list[str]) -> dict:
-    salida = []
-    alguna_falla = False
-    for casilla in casillas:
-        estado = casilla["estado"]
-        ruta = casilla.get("ruta")
-        sha = None
-        if ruta is not None:
-            path = Path(ruta)
-            if not path.is_file() or path.stat().st_size == 0:
-                estado = "falla"
-            else:
-                sha = _sha256(path)
-        if estado == "falla":
-            alguna_falla = True
-        salida.append({
-            "nombre": casilla["nombre"],
-            "fuente": casilla.get("fuente"),
-            "criterio": casilla.get("criterio"),
-            "valor": casilla.get("valor"),
-            "estado": estado,
-            "sha256_fuente": sha,
-        })
-    estado_global = "no_publicable" if prohibidas or alguna_falla else "publicable"
-    return {"estado": estado_global, "casillas": salida, "prohibidas": list(prohibidas)}
 
 
 def _base(acceso: str) -> str:
@@ -281,7 +229,7 @@ def _terminos_bp(path: Path) -> dict[str, set[str]]:
 
 def ejecutar_go(settings, salida: Path, sello: dict) -> dict:
     from oncogo_crc.utils.go_utils import ora_fisher
-    from oncogo_crc.v3.genes_tanaka import gen_unico, mapa_genes
+    from oncogo_crc.nucleo.mapeo_gen_unico import gen_unico, mapa_genes
 
     params = _parametros_gsea(settings.root)
     try:
@@ -307,7 +255,7 @@ def ejecutar_go(settings, salida: Path, sello: dict) -> dict:
         if nombre.startswith("tanaka"):
             if mapa is None:
                 mapa = mapa_genes(
-                    settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt"),
+                    settings.resolve(caso_de(settings).tejido_lfq_protein_groups()),
                     settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv"),
                 )
             tabla["gen"] = tabla["protein_id"].map(lambda pid: gen_unico(pid, mapa))
@@ -462,6 +410,11 @@ def ejecutar_explicacion(settings, salida: Path, sello: dict, prereg) -> dict:
     }
     traza = pd.read_csv(salida / "suero_trazabilidad_grupos.tsv", sep="\t")
     orden = pd.read_csv(salida / "preanalitica_orden.tsv", sep="\t")
+    if "crudo" not in orden.columns:
+        raise RuntimeError(
+            "explicación: preanalitica_orden.tsv no tiene crudos (preanalítica no evaluable); "
+            "hacen falta los 60 crudos de PXD055218 y external/pxd055218_metadata"
+        )
     orden["sample_id"] = orden["crudo"].astype(str).str.removesuffix(".raw")
     calidad = pd.read_csv(salida / "suero_calidad_muestra.tsv", sep="\t")
     filas = []
@@ -500,7 +453,7 @@ def _anotar_shap(tabla: pd.DataFrame, principal: pd.DataFrame, traza: pd.DataFra
             base = _base(acceso)
             if base:
                 anotacion[base] = fila
-    muestras = [c for c in principal.columns if str(c).startswith(("CP_", "CN_"))]
+    muestras = [c for c in principal.columns if str(c).startswith((PREFIJO_POSITIVA, PREFIJO_NEGATIVA))]
     matriz = principal.assign(protein_id=principal["protein_id"].astype(str)).set_index("protein_id")
     calidad = calidad.assign(sample_id=calidad["sample_id"].astype(str)).set_index("sample_id")
     orden = orden.drop_duplicates("sample_id").set_index("sample_id")
@@ -556,13 +509,13 @@ def _signo(valor) -> int:
 
 
 def ejecutar_priorizacion(settings, salida: Path, sello: dict) -> dict:
-    from oncogo_crc.v3.genes_tanaka import gen_unico, mapa_genes
+    from oncogo_crc.nucleo.mapeo_gen_unico import gen_unico, mapa_genes
 
     cptac = pd.read_csv(settings.resolve("results/certified/cptac_unshared_treat.tsv"), sep="\t")
     cptac["gen"] = cptac["protein_id"].astype(str).str.upper()
     tanaka = pd.read_csv(salida / "k1_primario_frente_a_mucosa.tsv", sep="\t")
     mapa = mapa_genes(
-        settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt"),
+        settings.resolve(caso_de(settings).tejido_lfq_protein_groups()),
         settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv"),
     )
     tanaka["gen"] = tanaka["protein_id"].map(lambda pid: gen_unico(pid, mapa))
@@ -639,21 +592,13 @@ def ejecutar_priorizacion(settings, salida: Path, sello: dict) -> dict:
 
 
 def construir_manifiesto(settings, salida: Path) -> Path:
-    lineas = []
-    for relativa in ENTRADAS:
-        ruta = settings.root / relativa if relativa.startswith("config/") else settings.resolve(relativa)
-        if ruta.is_file() and ruta.stat().st_size > 0:
-            lineas.append(f"{_sha256(ruta)}  {relativa}")
-        else:
-            lineas.append(f"AUSENTE  {relativa}")
+    """Entradas declaradas por el caso (crc.yaml, entradas) más crudos_integridad.tsv."""
     crudos = settings.root / "results" / "v3_7" / "crudos_integridad.tsv"
-    if crudos.is_file():
-        lineas.append(f"{_sha256(crudos)}  results/v3_7/crudos_integridad.tsv")
-    else:
-        lineas.append("AUSENTE  results/v3_7/crudos_integridad.tsv")
-    destino = salida / "manifest_entradas.sha256"
-    destino.write_text("\n".join(lineas) + "\n", encoding="utf-8")
-    return destino
+    extra = [
+        f"{_sha256(crudos)}  results/v3_7/crudos_integridad.tsv" if crudos.is_file()
+        else "AUSENTE  results/v3_7/crudos_integridad.tsv"
+    ]
+    return escribir_manifiesto(settings, caso_de(settings).entradas(), salida / "manifest_entradas.sha256", extra)
 
 
 def marcar_declaradas(eventos: list[dict], manifiesto: Path, salida: Path) -> list[dict]:
@@ -686,43 +631,6 @@ def version_trfp(settings) -> str:
     return texto.splitlines()[0] if texto else "no_registrada"
 
 
-def _leer_campo(path: Path, campo: str):
-    if not path.is_file():
-        return None
-    if path.suffix == ".json":
-        datos = json.loads(path.read_text(encoding="utf-8"))
-        for parte in campo.split("."):
-            if isinstance(datos, dict) and parte in datos:
-                datos = datos[parte]
-            else:
-                return None
-        return datos
-    filtro, columna = campo.split("|", 1)
-    clave, valor = filtro.split("=", 1)
-    tabla = pd.read_csv(path, sep="\t")
-    filas = tabla.loc[tabla[clave].astype(str).eq(valor)]
-    if filas.empty or columna not in filas.columns:
-        return None
-    return filas.iloc[0][columna]
-
-
-def comparar_esperado(salida: Path, esperado: Path) -> tuple[pd.DataFrame, bool]:
-    tabla = pd.read_csv(esperado, sep="\t", dtype=str)
-    filas = []
-    todo = True
-    for fila in tabla.itertuples(index=False):
-        valor = _leer_campo(salida / fila.fichero, fila.campo)
-        try:
-            dentro = abs(float(valor) - float(fila.valor)) <= float(fila.tolerancia)
-        except (TypeError, ValueError):
-            dentro = str(valor) == str(fila.valor)
-        todo = todo and dentro
-        filas.append({
-            "metrica": fila.metrica, "valor_esperado": fila.valor, "valor_esta_corrida": valor,
-            "fichero": fila.fichero, "campo": fila.campo, "tolerancia": fila.tolerancia,
-            "dentro_de_tolerancia": dentro,
-        })
-    return pd.DataFrame(filas), todo
 
 
 def embudo_es_encajado(tabla: pd.DataFrame, n_pasos: int = 7) -> bool:
@@ -730,56 +638,40 @@ def embudo_es_encajado(tabla: pd.DataFrame, n_pasos: int = 7) -> bool:
     return all(alcanzados[k] <= alcanzados[k - 1] for k in range(1, len(alcanzados)))
 
 
-def escribir_corrida(salida: Path, sello: dict, inicio: str, codigo: int | None) -> None:
-    destino = salida / "corrida.json"
-    previo = json.loads(destino.read_text(encoding="utf-8")) if destino.is_file() else {}
-    payload = {
-        "pid": os.getpid(),
-        "inicio": previo.get("inicio", inicio),
-        "fin": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) if codigo is not None else None,
-        "codigo": codigo,
-    }
-    volcar_json(payload, destino, sello)
 
 
-def correr_tests(root: Path, salida: Path) -> int:
-    proc = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "--tb=line", "-p", "no:cacheprovider"],
-        cwd=root, capture_output=True, text=True, check=False,
-    )
-    (salida / "tests.txt").write_text(proc.stdout + proc.stderr, encoding="utf-8")
-    return int(proc.returncode)
+def casillas_de_esta_corrida(
+    salida: Path,
+    settings,
+    prereg,
+    prohibidas: list[str],
+    lecturas: list[dict],
+    tests_codigo: int,
+    sello: dict,
+    heredadas: list[dict] | None = None,
+) -> list[dict]:
+    """Las 22 casillas de la corrida v3.7: núcleo genérico + bloque CRC.
 
+    El núcleo (oncogo_crc.nucleo.certificado) aporta entradas, sellos,
+    corrida_unica, alcance, reproduce y tests. El bloque CRC aporta las demás.
+    El orden es el de v4.0.0 y el de crc.yaml (certificado.orden).
+    """
+    prefijo = "results/v3_7/"
 
-def casillas_de_esta_corrida(salida: Path, settings, prereg, prohibidas: list[str], lecturas: list[dict], tests_codigo: int, sello: dict) -> list[dict]:
     def caja(nombre, fuente, criterio, valor, estado):
-        if fuente.startswith("results/v3_7/"):
-            ruta = salida / fuente.split("results/v3_7/", 1)[1]
+        if fuente.startswith(prefijo):
+            ruta = salida / fuente.split(prefijo, 1)[1]
         else:
             ruta = settings.root / fuente
         return {"nombre": nombre, "fuente": fuente, "ruta": ruta, "criterio": criterio, "valor": valor, "estado": estado}
 
+    caso = caso_de(settings)
     casillas = []
-    manifiesto = salida / "manifest_entradas.sha256"
-    ausentes = [linea for linea in manifiesto.read_text(encoding="utf-8").splitlines() if linea.startswith("AUSENTE")] if manifiesto.is_file() else ["falta el manifiesto"]
-    no_declaradas = [ev["ruta"] for ev in lecturas if ev.get("declarada") == "no_declarada" and ev.get("clase") != "prohibida"]
-    casillas.append(caja(
-        "entradas", "results/v3_7/manifest_entradas.sha256",
-        "cada entrada declarada tiene sha256 y ninguna lectura del vigilante queda fuera del manifiesto",
-        {"ausentes": ausentes, "no_declaradas": len(no_declaradas)},
-        "pasa" if not ausentes and not no_declaradas else "falla",
-    ))
-    casillas.append({
-        "nombre": "sellos", "fuente": "results/v3_7/sello_corrida.json", "ruta": salida / "sello_corrida.json",
-        "criterio": "todos los sellos comparten commit, árbol, preregistro y manifiesto",
-        "valor": sellos_coinciden(salida), "estado": sellos_coinciden(salida)["estado"],
-    })
-    corrida = json.loads((salida / "corrida.json").read_text(encoding="utf-8")) if (salida / "corrida.json").is_file() else {}
-    casillas.append(caja(
-        "corrida_unica", "results/v3_7/corrida.json",
-        "el mismo proceso escribe el pid, el inicio, el fin y el código 0",
-        corrida, "pasa" if corrida.get("pid") == os.getpid() and corrida.get("inicio") and corrida.get("fin") and corrida.get("codigo") == 0 else "falla",
-    ))
+    # --- núcleo genérico
+    casillas.append(_cert.casilla_entradas(salida, lecturas, heredadas, prefijo=prefijo))
+    casillas.append(_cert.casilla_sellos(salida, "v3_7", prefijo=prefijo))
+    casillas.append(_cert.casilla_corrida_unica(salida, prefijo=prefijo))
+    # --- bloque CRC
     controles = pd.read_csv(salida / "controles.tsv", sep="\t") if (salida / "controles.tsv").is_file() else pd.DataFrame()
     fallos = controles.loc[controles["pasa"].astype(str).eq("falla")] if "pasa" in controles.columns else pd.DataFrame()
     tejido = json.loads((salida / "controles_tejido.json").read_text(encoding="utf-8")) if (salida / "controles_tejido.json").is_file() else {}
@@ -803,30 +695,15 @@ def casillas_de_esta_corrida(salida: Path, settings, prereg, prohibidas: list[st
         "BAIAP3 y CEACAM5 tienen un paso leído de suero_trazabilidad_grupos.tsv",
         None, "pasa" if (salida / "auditoria_rai2025.tsv").is_file() else "falla",
     ))
-    enmienda = prereg.get("enmienda_v3_7_cierre.no_se_ejecutan_en_esta_tesis") or {}
-    casillas.append({
-        "nombre": "alcance", "fuente": "config/preregistro_v3.yaml", "ruta": settings.root / "config" / "preregistro_v3.yaml",
-        "criterio": "lo que la enmienda declara no ejecutado es desviación, no un resultado",
-        "valor": sorted(enmienda), "estado": "desviacion_declarada" if enmienda else "falla",
-    })
-    changelog, reproduce = comparar_esperado(salida, settings.root / "config" / "esperado_v3_7.tsv")
-    volcar_tsv(changelog, salida / "changelog_numeros.tsv", sello)
-    casillas.append(caja(
-        "reproduce", "config/esperado_v3_7.tsv",
-        "cada métrica de config/esperado_v3_7.tsv coincide dentro de su tolerancia",
-        {"n": int(len(changelog)), "fuera": int((~changelog["dentro_de_tolerancia"]).sum()) if len(changelog) else None},
-        "pasa" if reproduce else "falla",
+    # --- núcleo parametrizado por el caso (plan declarado y métricas esperadas)
+    preregistro = str(caso.get("preregistro"))
+    casillas.append(_cert.casilla_alcance(
+        preregistro, settings.root / preregistro, prereg.get(str(caso.get("certificado.clave_alcance"))) or {},
     ))
-    texto_tests = (salida / "tests.txt").read_text(encoding="utf-8") if (salida / "tests.txt").is_file() else ""
-    saltados = [
-        linea for linea in texto_tests.splitlines()
-        if "SKIPPED" in linea and "ONCOGO_REGRESION_V1" not in linea
-    ]
-    casillas.append(caja(
-        "tests", "results/v3_7/tests.txt",
-        "pytest termina en 0. La única omisión admitida es reejecutar v1, que pide ONCOGO_REGRESION_V1=1",
-        {"codigo": tests_codigo}, "pasa" if tests_codigo == 0 and not saltados else "falla",
-    ))
+    esperado = str(caso.get("certificado.esperado"))
+    casillas.append(_cert.casilla_reproduce(salida, esperado, settings.root / esperado, sello, volcar_tsv))
+    casillas.append(_cert.casilla_tests(salida, tests_codigo, prefijo=prefijo))
+    # --- bloque CRC: piezas cuya casilla es «el fichero de esta corrida existe»
     for nombre, fichero, campo in (
         ("suero", "suero_embudo.json", "celda_preregistrada"),
         ("ml", "ml_celda_preregistrada.json", "auc_oof_media"),
@@ -842,22 +719,15 @@ def casillas_de_esta_corrida(salida: Path, settings, prereg, prohibidas: list[st
         ("ml_explicacion", "ml_explicacion.json", "comprobacion_shap"),
         ("priorizacion", "priorizacion_embudo.json", "nadie_pasa_el_paso_6"),
     ):
-        ruta = salida / fichero
-        valor = None
-        estado = "pasa"
-        if ruta.is_file():
-            datos = json.loads(ruta.read_text(encoding="utf-8"))
-            valor = datos.get(campo)
-            if nombre == "ml_explicacion" and isinstance(valor, dict):
-                for item in valor.values():
-                    if isinstance(item, str) or (isinstance(item, (int, float)) and not isinstance(item, bool) and item > 1e-8):
-                        estado = "falla"
-            if nombre == "go" and valor != "no_emite":
-                estado = "falla"
-        casillas.append(caja(nombre, f"results/v3_7/{fichero}", "el fichero de esta corrida existe", valor, estado))
+        casilla = _cert.casilla_fichero(nombre, salida, fichero, campo, fuente_prefijo=prefijo)
+        valor = casilla["valor"]
+        if nombre == "ml_explicacion" and isinstance(valor, dict):
+            for item in valor.values():
+                if isinstance(item, str) or (isinstance(item, (int, float)) and not isinstance(item, bool) and item > 1e-8):
+                    casilla["estado"] = "falla"
+        if nombre == "go" and (salida / fichero).is_file() and valor != "no_emite":
+            casilla["estado"] = "falla"
+        casillas.append(casilla)
     if prohibidas:
-        casillas.append({
-            "nombre": "sin_mezcla", "fuente": "results/v3_7/lecturas_v3_7.json", "ruta": salida / "lecturas_v3_7.json",
-            "criterio": "el vigilante no vio lecturas prohibidas", "valor": prohibidas[:5], "estado": "falla",
-        })
+        casillas.append(_cert.casilla_sin_mezcla(salida, prohibidas, "results/v3_7/lecturas_v3_7.json"))
     return casillas

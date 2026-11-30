@@ -1,0 +1,61 @@
+source name	characteristics[organism]	characteristics[organism part]	characteristics[disease]	assay name	comment[data file]	comment[proteomics data acquisition method]	factor value[grupo]
+PXD055218-CN_01_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_01_DIA	CN_01_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_02_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_02_DIA	CN_02_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_03_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_03_DIA	CN_03_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_04_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_04_DIA	CN_04_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_05_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_05_DIA	CN_05_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_06_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_06_DIA	CN_06_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_07_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_07_DIA	CN_07_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_08_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_08_DIA	CN_08_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_09_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_09_DIA	CN_09_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_10_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_10_DIA	CN_10_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_11_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_11_DIA	CN_11_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_12_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_12_DIA	CN_12_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_13_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_13_DIA	CN_13_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_14_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_14_DIA	CN_14_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_15_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_15_DIA	CN_15_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_16_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_16_DIA	CN_16_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_17_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_17_DIA	CN_17_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_18_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_18_DIA	CN_18_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_19_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_19_DIA	CN_19_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CN_20_DIA	Homo sapiens	blood serum	colonoscopy negative	CN_20_DIA	CN_20_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	colonoscopy_negative
+PXD055218-CP_01_DIA	Homo sapiens	blood serum	colorectal cancer	CP_01_DIA	CP_01_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_02_DIA	Homo sapiens	blood serum	colorectal cancer	CP_02_DIA	CP_02_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_03_DIA	Homo sapiens	blood serum	colorectal cancer	CP_03_DIA	CP_03_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_04_DIA	Homo sapiens	blood serum	colorectal cancer	CP_04_DIA	CP_04_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_05_DIA	Homo sapiens	blood serum	colorectal cancer	CP_05_DIA	CP_05_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_06_DIA	Homo sapiens	blood serum	colorectal cancer	CP_06_DIA	CP_06_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_07_DIA	Homo sapiens	blood serum	colorectal cancer	CP_07_DIA	CP_07_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_08_DIA	Homo sapiens	blood serum	colorectal cancer	CP_08_DIA	CP_08_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_09_DIA	Homo sapiens	blood serum	colorectal cancer	CP_09_DIA	CP_09_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_10_DIA	Homo sapiens	blood serum	colorectal cancer	CP_10_DIA	CP_10_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_11_DIA	Homo sapiens	blood serum	colorectal cancer	CP_11_DIA	CP_11_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_12_DIA	Homo sapiens	blood serum	colorectal cancer	CP_12_DIA	CP_12_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_13_DIA	Homo sapiens	blood serum	colorectal cancer	CP_13_DIA	CP_13_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_14_DIA	Homo sapiens	blood serum	colorectal cancer	CP_14_DIA	CP_14_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_15_DIA	Homo sapiens	blood serum	colorectal cancer	CP_15_DIA	CP_15_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_16_DIA	Homo sapiens	blood serum	colorectal cancer	CP_16_DIA	CP_16_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_17_DIA	Homo sapiens	blood serum	colorectal cancer	CP_17_DIA	CP_17_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_18_DIA	Homo sapiens	blood serum	colorectal cancer	CP_18_DIA	CP_18_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_19_DIA	Homo sapiens	blood serum	colorectal cancer	CP_19_DIA	CP_19_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-CP_20_DIA	Homo sapiens	blood serum	colorectal cancer	CP_20_DIA	CP_20_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	crc
+PXD055218-Normal_01_DIA	Homo sapiens	blood serum	normal	Normal_01_DIA	Normal_01_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_02_DIA	Homo sapiens	blood serum	normal	Normal_02_DIA	Normal_02_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_03_DIA	Homo sapiens	blood serum	normal	Normal_03_DIA	Normal_03_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_04_DIA	Homo sapiens	blood serum	normal	Normal_04_DIA	Normal_04_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_05_DIA	Homo sapiens	blood serum	normal	Normal_05_DIA	Normal_05_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_06_DIA	Homo sapiens	blood serum	normal	Normal_06_DIA	Normal_06_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_07_DIA	Homo sapiens	blood serum	normal	Normal_07_DIA	Normal_07_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_08_DIA	Homo sapiens	blood serum	normal	Normal_08_DIA	Normal_08_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_09_DIA	Homo sapiens	blood serum	normal	Normal_09_DIA	Normal_09_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_10_DIA	Homo sapiens	blood serum	normal	Normal_10_DIA	Normal_10_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_11_DIA	Homo sapiens	blood serum	normal	Normal_11_DIA	Normal_11_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_12_DIA	Homo sapiens	blood serum	normal	Normal_12_DIA	Normal_12_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_13_DIA	Homo sapiens	blood serum	normal	Normal_13_DIA	Normal_13_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_14_DIA	Homo sapiens	blood serum	normal	Normal_14_DIA	Normal_14_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_15_DIA	Homo sapiens	blood serum	normal	Normal_15_DIA	Normal_15_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_16_DIA	Homo sapiens	blood serum	normal	Normal_16_DIA	Normal_16_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_17_DIA	Homo sapiens	blood serum	normal	Normal_17_DIA	Normal_17_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_18_DIA	Homo sapiens	blood serum	normal	Normal_18_DIA	Normal_18_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_19_DIA	Homo sapiens	blood serum	normal	Normal_19_DIA	Normal_19_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy
+PXD055218-Normal_20_DIA	Homo sapiens	blood serum	normal	Normal_20_DIA	Normal_20_DIA.raw	NT=Data-independent acquisition;AC=PRIDE:0000450	healthy

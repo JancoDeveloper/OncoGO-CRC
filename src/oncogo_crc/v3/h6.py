@@ -9,8 +9,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import fisher_exact
 
+from oncogo_crc.caso import caso_de
 from oncogo_crc.settings import Settings
-from oncogo_crc.v3.genes_tanaka import gen_unico, mapa_genes
+from oncogo_crc.nucleo.mapeo_gen_unico import gen_unico, mapa_genes
 from oncogo_crc.v3.salida import entrada_v3, volcar_json, volcar_tsv
 
 
@@ -92,7 +93,7 @@ def tabla_degenerada(tabla) -> bool:
 def _fisher(settings: Settings, salida: Path, clases: pd.DataFrame) -> dict:
     cptac = settings.resolve("results/certified/cptac_unshared_treat.tsv")
     tanaka_ruta = entrada_v3(settings, salida, "k1_primario_frente_a_mucosa.tsv")
-    grupos = settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt")
+    grupos = settings.resolve(caso_de(settings).tejido_lfq_protein_groups())
     uni = settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv")
     if not cptac.is_file() or not tanaka_ruta.is_file() or not grupos.is_file() or not uni.is_file():
         return {"estado": "no_evaluable", "motivo": "faltan las tablas certificadas o el mapa de genes"}

@@ -16,8 +16,11 @@ from pathlib import Path
 
 import pandas as pd
 
-SHA256_REPORT = "A8A5AADD74391AFEF68CF4D6C3A7D3860023101E5C92590E2E87C152A39E59E8"
-BYTES_REPORT = 213_313_241
+from oncogo_crc.caso import caso_crc, grupo_por_prefijo
+
+# Huella del informe sellado del caso (config/casos/crc.yaml, cohortes.suero_dia).
+# Valores de v4.0.0: A8A5AADD…E59E8 y 213 313 241 bytes.
+SHA256_REPORT, BYTES_REPORT, _EXIGIR_SELLADO = caso_crc().informe_sellado()
 _ESPECIE = re.compile(r"_([A-Z0-9]{2,6})$")
 
 COLUMNAS = [
@@ -256,18 +259,20 @@ def build_plasma_metadata_for_pxd055218_runs(run_ids: list[str]) -> pd.DataFrame
     CP_* es cáncer colorrectal, CN_* es colonoscopia negativa y Normal_* es
     control sano. Los tres se conservan.
     """
+    return metadata_por_prefijos(run_ids, caso_crc().prefijos_grupo(), batch="PXD055218")
+
+
+def metadata_por_prefijos(run_ids: list[str], prefijos: tuple[tuple[str, str], ...], *, batch: str) -> pd.DataFrame:
+    """Grupo de cada corrida por el prefijo de su nombre. Las que no casan se omiten.
+
+    Los prefijos y los grupos los da el caso (cohortes.suero_dia.prefijos_grupo).
+    """
     rows: list[dict[str, str]] = []
     for identificador in sorted(set(run_ids)):
         if not identificador or identificador == "Run":
             continue
-        nombre = str(identificador).replace("\\", "/").split("/")[-1]
-        if nombre.startswith("CP_"):
-            condicion = "crc"
-        elif nombre.startswith("CN_"):
-            condicion = "colonoscopy_negative"
-        elif nombre.startswith("Normal_"):
-            condicion = "healthy"
-        else:
+        condicion = grupo_por_prefijo(str(identificador), prefijos)
+        if condicion is None:
             continue
-        rows.append({"sample_id": identificador, "condition": condicion, "batch": "PXD055218"})
+        rows.append({"sample_id": identificador, "condition": condicion, "batch": batch})
     return pd.DataFrame(rows)

@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
 
+from oncogo_crc.caso import caso_de
 from oncogo_crc.certification.contract import TREAT_LFC
 from oncogo_crc.settings import Settings
 from oncogo_crc.utils.go_utils import _build_term_genes, load_go_long, ora_fisher
@@ -48,6 +49,8 @@ MIN_TERM_GENES = 10
 MIN_DIRECTION_GENES = 5
 UNIQUE_PEPTIDES_MIN = 1
 ECM_GO_TERM = "GO:0031012"  # matriz extracelular; el eje estromal de la proteómica bulk
+# v4.0.0 la tenía escrita aquí. Ahora la da el caso (cohortes.tejido_lfq.url);
+# la constante queda por compatibilidad con quien la importe.
 PROTEIN_GROUPS_URL = (
     "ftp://ftp.pride.ebi.ac.uk/pride/data/archive/2024/01/PXD034575/Cohort1_proteinGroups.txt"
 )
@@ -66,19 +69,23 @@ def _cptac_contrast(
     stat_method: str,
     lfc: float,
     alpha: float,
+    condition_column: str = "condition",
+    group_a: str = "tumor",
+    group_b: str = "normal",
+    participant_col: str = "participant_id",
 ) -> tuple[pd.DataFrame, np.ndarray, list[tuple[str, str]], float]:
     sample_cols = [c for c in raw.columns if c != "protein_id"]
     cols = columns_for_family(sample_cols, family)
     sm = meta.loc[meta["sample_id"].astype(str).isin(cols)].copy()
     pairs = build_paired_sample_order(
         sm,
-        condition_column="condition",
-        group_a="tumor",
-        group_b="normal",
-        participant_col="participant_id",
+        condition_column=condition_column,
+        group_a=group_a,
+        group_b=group_b,
+        participant_col=participant_col,
     )
     if not pairs:
-        raise RuntimeError(f"CPTAC {family}: no hay pares tumor-normal con un espécimen por lado.")
+        raise RuntimeError(f"CPTAC {family}: no hay pares {group_a}-{group_b} con un espécimen por lado.")
     mat = raw.loc[~raw["protein_id"].map(is_summary_protein)].copy()
     mat = mat.drop_duplicates("protein_id", keep="first").set_index("protein_id")
     a_cols = [a for a, _b in pairs]
@@ -119,12 +126,21 @@ def stromal_score(raw: pd.DataFrame, columns: list[str], ecm_genes: set[str]) ->
     return z.mean(axis=0, skipna=True)
 
 
-def _pride_contrast(path: Path, meta: pd.DataFrame, *, lfc: float, alpha: float) -> pd.DataFrame:
+def _pride_contrast(
+    path: Path,
+    meta: pd.DataFrame,
+    *,
+    lfc: float,
+    alpha: float,
+    condition_column: str = "condition",
+    group_a: str = "tumor",
+    group_b: str = "normal",
+) -> pd.DataFrame:
     raw = pd.read_csv(path, sep="\t", low_memory=False)
     raw = raw.loc[~raw["protein_id"].map(is_summary_protein)].drop_duplicates("protein_id", keep="first")
-    labels = meta.set_index("sample_id")["condition"].astype(str)
-    tumor = [c for c in raw.columns if c != "protein_id" and labels.get(c) == "tumor"]
-    normal = [c for c in raw.columns if c != "protein_id" and labels.get(c) == "normal"]
+    labels = meta.set_index("sample_id")[condition_column].astype(str)
+    tumor = [c for c in raw.columns if c != "protein_id" and labels.get(c) == group_a]
+    normal = [c for c in raw.columns if c != "protein_id" and labels.get(c) == group_b]
     mat = raw.set_index("protein_id")
     # LFQ 0 es ausencia en MaxQuant. No se suma un offset.
     a = _numeric_block(mat, tumor)
@@ -154,12 +170,14 @@ def _unique_peptide_counts(settings: Settings) -> dict[str, int] | None:
     if slim.exists() and slim.stat().st_size > 0:
         tab = pd.read_csv(slim, sep="\t")
     else:
-        dest = settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt")
+        dest = settings.resolve(caso_de(settings).tejido_lfq_protein_groups())
         dest.parent.mkdir(parents=True, exist_ok=True)
         if not dest.exists() or dest.stat().st_size < 1_000_000:
             print("[certified] descargando proteinGroups de PXD034575 para Unique peptides.")
             try:
-                urllib.request.urlretrieve(PROTEIN_GROUPS_URL, dest)
+                urllib.request.urlretrieve(
+                    str(caso_de(settings).get("cohortes.tejido_lfq.url", PROTEIN_GROUPS_URL)), dest
+                )
             except Exception as exc:
                 print(f"[certified] sin péptidos únicos: {exc}")
                 return None
@@ -385,18 +403,33 @@ def run(settings: Settings) -> None:
     out = settings.resolve("results") / "certified"
     out.mkdir(parents=True, exist_ok=True)
 
-    cptac_ds = settings.datasets["datasets"]["cptac_colorectal"]
-    pride_ds = settings.datasets["datasets"]["pride_crc_meta"]
+    # Dataset, columna de condición, grupos, pareo y familia de columnas los
+    # da el caso (config/casos/crc.yaml, cohortes.tejido_tmt). En v4.0.0
+    # estaban escritos aquí con los mismos valores.
+    tmt = caso_de(settings).get("cohortes.tejido_tmt")
+    diseno = {
+        "condition_column": str(tmt["columna_condicion"]),
+        "group_a": str(tmt["grupo_a"]),
+        "group_b": str(tmt["grupo_b"]),
+        "participant_col": str(tmt["pareado_por"]),
+    }
+    familia = str(tmt["familia"])
+    familia_sens = str(tmt["familia_sensibilidad"])
+    cptac_key = str(tmt["dataset"])
+    pride_key = str(tmt["replica"])
+    cptac_ds = settings.datasets["datasets"][cptac_key]
+    pride_ds = settings.datasets["datasets"][pride_key]
     raw = pd.read_csv(settings.resolve(cptac_ds["matrix_path"]), sep="\t", low_memory=False)
-    meta = pd.read_csv(settings.sample_metadata_path("cptac_colorectal"), sep="\t")
+    meta = pd.read_csv(settings.sample_metadata_path(cptac_key), sep="\t")
     print("[certified] CPTAC: Unshared Log Ratio, pares tumor-normal, sin segundo log2 y sin imputar.")
     cptac, diffs, pairs, d0 = _cptac_contrast(
         raw,
         meta,
-        family="unshared_log_ratio",
+        family=familia,
         stat_method="moderated_t_treat_paired_unshared_logratio",
         lfc=lfc,
         alpha=alpha,
+        **diseno,
     )
     n_pairs = len(pairs)
     print(
@@ -406,18 +439,27 @@ def run(settings: Settings) -> None:
     sensitivity, _diffs_all, pairs_all, _d0_all = _cptac_contrast(
         raw,
         meta,
-        family="log_ratio",
+        family=familia_sens,
         stat_method="moderated_t_treat_paired_all_peptides_sensitivity",
         lfc=lfc,
         alpha=alpha,
+        **diseno,
     )
     print(
         f"[certified] sensibilidad Log Ratio (no decide H1): "
         f"pares={len(pairs_all)} significativas={int(sensitivity['significant'].sum())}"
     )
 
-    pride_meta = pd.read_csv(settings.sample_metadata_path("pride_crc_meta"), sep="\t")
-    pride = _pride_contrast(settings.resolve(pride_ds["matrix_path"]), pride_meta, lfc=lfc, alpha=alpha)
+    pride_meta = pd.read_csv(settings.sample_metadata_path(pride_key), sep="\t")
+    pride = _pride_contrast(
+        settings.resolve(pride_ds["matrix_path"]),
+        pride_meta,
+        lfc=lfc,
+        alpha=alpha,
+        condition_column=diseno["condition_column"],
+        group_a=str(tmt.get("replica_grupo_a", diseno["group_a"])),
+        group_b=str(tmt.get("replica_grupo_b", diseno["group_b"])),
+    )
     print(f"[certified] PRIDE LFQ observado: significativas={int(pride['significant'].sum())}/{len(pride)}")
 
     write_tsv(cptac, out / "cptac_unshared_treat.tsv")

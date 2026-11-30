@@ -1,0 +1,137 @@
+# Caso de estudio: cáncer colorrectal (corrida sellada v3.7).
+#
+# Todo lo que en v4.0.0 estaba escrito en el código y dependía de la
+# enfermedad, de las cohortes o del informe sellado vive aquí. El núcleo
+# (oncogo_crc.nucleo) y las etapas leen estos valores con oncogo_crc.caso.
+# Los valores son los mismos que v4.0.0 tenía en el código: lo comprueba
+# tests/test_caso_crc_equivalente.py contra las constantes de la etiqueta.
+#
+# Para otra enfermedad no se edita este fichero: se crea otro en
+# config/casos/ (véase docs/adaptacion.md y config/casos/pxd011804.yaml).
+
+id: crc
+nombre: "Cáncer colorrectal: tejido TMT y LFQ, suero DIA (corrida v3.7)"
+enfermedad: "colorectal cancer"
+preregistro: config/preregistro_v3.yaml
+
+cohortes:
+  # Tejido TMT (CPTAC PDC000116). El contraste lo calcula la etapa
+  # certified_inference; la corrida v3.7 lo hereda de results/certified/.
+  tejido_tmt:
+    accesion: PDC000116
+    dataset: cptac_colorectal
+    columna_condicion: condition
+    grupo_a: tumor
+    grupo_b: normal
+    pareado_por: participant_id
+    familia: unshared_log_ratio
+    familia_sensibilidad: log_ratio
+    # Cohorte LFQ que replica el contraste de tejido dentro de certified_inference.
+    replica: pride_crc_meta
+    replica_grupo_a: tumor
+    replica_grupo_b: normal
+
+  # Tejido LFQ (PXD034575, Tanaka). proteinGroups.txt de MaxQuant.
+  tejido_lfq:
+    accesion: PXD034575
+    protein_groups: data/raw/pride/Cohort1_proteinGroups.txt
+    url: "https://ftp.pride.ebi.ac.uk/pride/data/archive/2024/01/PXD034575/Cohort1_proteinGroups.txt"
+    patron_columna: '(CRC\d+)([PMN])\b'
+    sufijos:
+      P: primary
+      M: liver_metastasis
+      N: mucosa
+    contraste_principal: [primary, mucosa]
+
+  # Suero DIA (PXD055218). Informe de DIA-NN sellado por la enmienda v3.2.
+  suero_dia:
+    accesion: PXD055218
+    informe: data/raw/plasma/DIA-NN_report.tsv
+    sha256: "A8A5AADD74391AFEF68CF4D6C3A7D3860023101E5C92590E2E87C152A39E59E8"
+    bytes: 213313241
+    # true: la etapa de suero se detiene con cualquier otro informe. Es el
+    # comportamiento de la corrida sellada. Un caso nuevo lo pone en false.
+    exigir_informe_sellado: true
+    # Grupo de cada corrida por el prefijo del nombre. El orden importa.
+    prefijos_grupo:
+      - {prefijo: "CP_", grupo: crc}
+      - {prefijo: "CN_", grupo: colonoscopy_negative}
+      - {prefijo: "Normal_", grupo: healthy}
+    # Los mismos 60 grupos en formato SDRF (documentación y prueba cruzada).
+    sdrf: config/casos/sdrf/pxd055218.sdrf.tsv
+    contrastes:
+      crc_frente_a_colonoscopia_negativa: [crc, colonoscopy_negative]
+      crc_frente_a_sanos: [crc, healthy]
+      colonoscopia_negativa_frente_a_sanos: [colonoscopy_negative, healthy]
+    # Modelos de control técnico (ml_suero, v3_3_ml): clase positiva y negativa
+    # por prefijo de columna, y cuántas muestras exige cada clase.
+    ml:
+      prefijo_positiva: "CP_"
+      prefijo_negativa: "CN_"
+      n_por_clase: 20
+    # Crudos de PRIDE (v3_5_preanalitica): nombre válido y tamaño publicado en
+    # PRIDE de los seis crudos cuyo tamaño se coteja.
+    crudos:
+      patron: "(CP|CN|HC)_\\d{2}_DIA\\.raw"
+      bytes_pride:
+        CN_01_DIA.raw: 1049764670
+        CN_08_DIA.raw: 1000697970
+        CN_16_DIA.raw: 1205043346
+        CP_18_DIA.raw: 1226017242
+        HC_17_DIA.raw: 1065175806
+        HC_20_DIA.raw: 1088171988
+
+# Paneles de genes propios del tejido o de las hipótesis del caso.
+paneles:
+  # Controles positivos de mucosa de colon (v3_3_tejido).
+  mucosa: [CA1, CA2, AQP8, SLC26A3, CLCA4, GUCA2A, GUCA2B]
+  # Marcadores de hígado para la metástasis hepática (v3_3_tejido).
+  higado: [ALB, APOH, CPS1, ARG1, CYP2E1, FGB, HP]
+  # Genes que deben bajar en tumor frente a mucosa (v3_3_controles).
+  mucosa_baja: [CA1, AQP8, SLC26A3, GUCA2A]
+  # Proteínas de fase aguda que H9 evalúa.
+  h9_proteinas: [SAA1, LBP, LRG1, CEACAM5]
+  # Auditoría Rai 2025 (gen, UniProt).
+  objetivos_rai:
+    - [BAIAP3, O94812]
+    - [CEACAM5, P06731]
+
+# Entradas que la corrida v3.7 declara en manifest_entradas.sha256.
+# Las 16 primeras son las de v4.0.0; la 17.ª es este fichero.
+entradas:
+  - data/raw/plasma/DIA-NN_report.tsv
+  - results/certified/cptac_unshared_treat.tsv
+  - results/certified/inference_audit.json
+  - results/certification/certificado_resumen.json
+  - metadata/gene_ontology/go_gene_long.tsv
+  - metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv
+  - data/raw/pride/Cohort1_proteinGroups.txt
+  - external/hpa/hpa_concentracion_sangre.tsv
+  - external/modelos/h7_esm2_embeddings.tsv
+  - external/modelos/h7_esm2_embeddings.tsv.sello.json
+  - external/modelos/h7_esm2_omitidas.tsv
+  - external/modelos/h7_esm2_omitidas.tsv.sello.json
+  - config/preregistro_v3.yaml
+  - config/config.yaml
+  - config/entradas_v3_7.yaml
+  - config/esperado_v3_7.tsv
+  - config/casos/crc.yaml
+
+# Entradas heredadas de la etapa v1 que la corrida v3.7 no recalcula.
+# Su SHA-256 se COMPARA al empezar la corrida (no solo se registra).
+# Son los del depósito Zenodo 10.5281/zenodo.24398807 y los de
+# results/v3_7/manifest_entradas.sha256.
+entradas_heredadas:
+  results/certified/cptac_unshared_treat.tsv: e5e73c2bdf543ec5493846e71b0a92143bde59fd891550856e632d451eed7cf6
+  results/certified/inference_audit.json: 1fd5e8cee6ef044b12d0b0b0a05f522bd788ad6f9330099fb23dc9e57053f9ce
+  results/certification/certificado_resumen.json: ece8a9079cb1e7db29403ce984fc6322fac7b0387b4e7e87259b8127db4d9590
+
+certificado:
+  # Casillas que la corrida emite, en orden. Las 4 primeras del núcleo son
+  # genéricas (entradas, sellos, corrida_unica, tests); alcance y reproduce
+  # son del núcleo pero parametrizadas; el resto es el bloque del caso.
+  nucleo: [entradas, sellos, corrida_unica, alcance, reproduce, tests]
+  caso: [controles_suero, h1, auditoria_rai2025, suero, ml, multiverso, h5, h6, h7, h8, h9, h10, preanalitica, go, ml_explicacion, priorizacion]
+  orden: [entradas, sellos, corrida_unica, controles_suero, h1, auditoria_rai2025, alcance, reproduce, tests, suero, ml, multiverso, h5, h6, h7, h8, h9, h10, preanalitica, go, ml_explicacion, priorizacion]
+  esperado: config/esperado_v3_7.tsv
+  clave_alcance: enmienda_v3_7_cierre.no_se_ejecutan_en_esta_tesis

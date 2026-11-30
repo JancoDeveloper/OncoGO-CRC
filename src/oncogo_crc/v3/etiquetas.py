@@ -11,16 +11,22 @@ import re
 import numpy as np
 import pandas as pd
 
+from oncogo_crc.caso import caso_crc
 from oncogo_crc.utils.moderated import (
     moderate_table,
     paired_observed_stats,
     unpaired_observed_stats,
 )
 
-SUFIJO_A_TEJIDO = {"P": "primary", "M": "liver_metastasis", "N": "mucosa"}
-CONTRASTE_PRINCIPAL = ("primary", "mucosa")
+# Leyenda de columnas de la cohorte de tejido LFQ del caso
+# (config/casos/crc.yaml, cohortes.tejido_lfq). Valores de v4.0.0:
+# {"P": "primary", "M": "liver_metastasis", "N": "mucosa"}, ("primary", "mucosa")
+# y el patrón r"(CRC\d+)([PMN])\b".
+_TEJIDO_LFQ = caso_crc().get("cohortes.tejido_lfq")
+SUFIJO_A_TEJIDO = {str(k): str(v) for k, v in _TEJIDO_LFQ["sufijos"].items()}
+CONTRASTE_PRINCIPAL = tuple(str(x) for x in _TEJIDO_LFQ["contraste_principal"])
 TEJIDOS = frozenset(SUFIJO_A_TEJIDO.values())
-_COLUMNA = re.compile(r"(CRC\d+)([PMN])\b", re.IGNORECASE)
+_COLUMNA = re.compile(str(_TEJIDO_LFQ["patron_columna"]), re.IGNORECASE)
 
 
 def filas_desde_columnas(columnas: list[str]) -> pd.DataFrame:

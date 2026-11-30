@@ -122,17 +122,25 @@ def main() -> None:
             fila = {"crudo": nombre, "bytes_local": 0, "bytes_pride": "", "sha1_local": "", "sha1_pride": esperado, "igual": False, "pide_redescarga": True, "redescargado": False, "intentos": 0}
         if fila["pide_redescarga"]:
             for intento in range(1, 4):
-                if not (temporal.is_file() and sha1_de(temporal) == esperado):
-                    if temporal.exists():
-                        temporal.unlink()
-                    descargar(f"{URL_BASE}/{nombre}", temporal)
+                # Una descarga parcial se reanuda (curl -C -). Solo se borra el
+                # temporal si, ya completo, no coincide con el SHA-1 de PRIDE.
                 fila["intentos"] = intento
-                if sha1_de(temporal) == esperado:
-                    colocar(temporal, crudo, fecha)
-                    fila = evaluar_crudo(crudo, esperado, None)
-                    fila["redescargado"] = True
-                    fila["intentos"] = intento
-                    break
+                listo = temporal.is_file() and sha1_de(temporal) == esperado
+                if not listo:
+                    try:
+                        descargar(f"{URL_BASE}/{nombre}", temporal)
+                    except subprocess.CalledProcessError:
+                        temporal.unlink(missing_ok=True)
+                        continue
+                    listo = sha1_de(temporal) == esperado
+                if not listo:
+                    temporal.unlink(missing_ok=True)
+                    continue
+                colocar(temporal, crudo, fecha)
+                fila = evaluar_crudo(crudo, esperado, None)
+                fila["redescargado"] = True
+                fila["intentos"] = intento
+                break
             else:
                 raise SystemExit(f"{nombre} no coincide con PRIDE tras 3 descargas")
         anotar_redescarga(fila, cuarentena, nombre, fecha)

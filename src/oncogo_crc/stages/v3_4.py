@@ -10,14 +10,15 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score
 
+from oncogo_crc.caso import caso_de
 from oncogo_crc.settings import Settings
 from oncogo_crc.stages.v3_3_controles import MUCOSA_BAJA
 from oncogo_crc.stages.v3_4_controles import estado_bloque, estado_control, filas_fisicas
 from oncogo_crc.stages.v3_4_report import armar_certificado
-from oncogo_crc.utils.dia_nn_plasma import BYTES_REPORT, LIBRERIA_VACIA, SHA256_REPORT, leer_libreria, leer_report, matriz_filtrada, trazabilidad
+from oncogo_crc.utils.dia_nn_plasma import LIBRERIA_VACIA, leer_libreria, leer_report, matriz_filtrada, trazabilidad
 from oncogo_crc.utils.sello import exigir_arbol_limpio, hacer_sello
 from oncogo_crc.v3 import h10, h5, h6, h7, h8, h9
-from oncogo_crc.v3.genes_tanaka import filas_de_gen, mapa_genes
+from oncogo_crc.nucleo.mapeo_gen_unico import filas_de_gen, mapa_genes
 from oncogo_crc.v3.ml_suero import _log2_si_hace_falta, evaluar
 from oncogo_crc.v3.prereg import PreregistroV3
 from oncogo_crc.v3.rejilla_v34 import celdas_ml, celdas_suero
@@ -44,7 +45,7 @@ def veredicto_desde_n_fallos(viejo: dict) -> str:
 
 
 def _controles(settings: Settings, salida: Path, sello: dict, prereg: PreregistroV3) -> dict:
-    grupos_path = settings.resolve("data/raw/pride/Cohort1_proteinGroups.txt")
+    grupos_path = settings.resolve(caso_de(settings).tejido_lfq_protein_groups())
     uni_path = settings.resolve("metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv")
     k1 = entrada_v3(settings, salida, "k1_primario_frente_a_mucosa.tsv")
     qc = entrada_v3(settings, salida, "qc_etiquetas_mucosa.tsv")
@@ -149,7 +150,8 @@ def _con_presencia(mat: pd.DataFrame, cols_a: list[str], cols_b: list[str], pres
 
 def _multiverso(settings: Settings, salida: Path, sello: dict, prereg: PreregistroV3) -> dict:
     report = settings.resolve(str(prereg.get("enmienda_v3_2.report_pxd055218.destino")))
-    if not report.is_file() or report.stat().st_size != BYTES_REPORT or _sha256(report) != SHA256_REPORT:
+    sha_sellado, bytes_sellado, exigir = caso_de(settings).informe_sellado()
+    if not report.is_file() or (exigir and (report.stat().st_size != bytes_sellado or _sha256(report) != sha_sellado)):
         payload = {"estado": "no_disponible", "motivo": "el report de DIA-NN no está o no coincide con el tamaño y el SHA-256 de la enmienda"}
         volcar_json(payload, salida / "multiverso_v3_4.json", sello)
         return payload
