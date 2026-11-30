@@ -28,6 +28,7 @@ PAGINAS = {
     "candidatas.html",
     "creditos-imagenes.html",
     "hacia-donde.html",
+    "portabilidad.html",
 }
 # «Aprender» es la sección nueva de fondo. Sigue prohibido el lenguaje de la pregunta anterior.
 PROHIBIDO = ("hipótesis", "hipotesis", "historia de la pregunta")
@@ -116,3 +117,28 @@ def test_las_figuras_se_regeneran_igual(tmp_path):
     assert publicadas == sorted(set(generadas) | {"go_candidatas.svg"})
     for nombre in generadas:
         assert (tmp_path / nombre).read_text(encoding="utf-8") == (WEB / "figuras" / nombre).read_text(encoding="utf-8")
+
+
+def test_las_cifras_de_portabilidad_salen_de_los_casos():
+    import csv
+
+    def esperado(caso):
+        ruta = REPO / "config" / "casos" / f"{caso}_esperado.tsv"
+        with ruta.open(encoding="utf-8") as fichero:
+            return {fila["metrica"]: fila["valor"] for fila in csv.DictReader(fichero, delimiter="\t")}
+
+    web = (WEB / "portabilidad.html").read_text(encoding="utf-8")
+    doc = (REPO / "docs" / "portabilidad.md").read_text(encoding="utf-8")
+    mama = esperado("pxd018830")
+    cca = esperado("pxd011804")
+    assert f'De {mama["filas_leidas"]} grupos de proteínas quedaron {mama["filas_finales"]}' in web
+    assert f'{mama["tumor_frente_a_sanos_n_evaluables"]} se pudieron evaluar y {mama["tumor_frente_a_sanos_diferente"]} fueron diferentes' in web
+    assert f'De {cca["filas_leidas"]} grupos de proteínas quedaron {cca["filas_finales"]}' in web
+    assert (
+        f'{mama["tumor_frente_a_sanos_n_evaluables"]} evaluables, {mama["tumor_frente_a_sanos_diferente"]} diferentes'
+        in doc
+    )
+    assert f'{mama["tumor_frente_a_sanos_indeterminada"]} indeterminadas' in doc
+    for contraste in ("cca_frente_a_sanos", "cca_frente_a_fibrosis", "fibrosis_frente_a_sanos"):
+        terna = f'{cca[contraste + "_n_evaluables"]} / {cca[contraste + "_diferente"]} / {cca[contraste + "_equivalente"]}'
+        assert terna in doc, terna

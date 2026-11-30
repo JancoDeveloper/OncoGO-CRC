@@ -103,7 +103,9 @@ def test_los_enlaces_de_github_apuntan_a_v4_0_0_o_a_main():
         assert ref in {"v4.0.0", "main"}, ref
         if not ruta:
             continue
-        subprocess.run(["git", "cat-file", "-e", f"v4.0.0:{ruta}"], cwd=REPO, check=True)
+        # Un enlace a main tiene que existir en el árbol que se publica (HEAD); uno a v4.0.0, en la etiqueta.
+        arbol = "v4.0.0" if ref == "v4.0.0" else "HEAD"
+        subprocess.run(["git", "cat-file", "-e", f"{arbol}:{ruta}"], cwd=REPO, check=True)
 
 
 def test_la_pagina_de_lineas_abiertas_no_las_presenta_como_resultado():

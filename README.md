@@ -36,9 +36,28 @@ de 2026, Python 3.14.3). Esta versión 4.0.0 no reescribe esa historia.
 | `config/preregistro_v3.yaml` | Umbrales, semillas y multiverso. El código lo lee con este nombre |
 | `config/esperado_v3_7.tsv` | 35 métricas de la corrida de referencia |
 | `results/v3_7/` | Salidas selladas. No se editan |
-| `docs/` | Diseño, fuentes, configuración, reproducibilidad, pruebas y `references.bib` |
-| `web/` | Sitio estático de la tesis. No se despliega desde este repositorio |
+| `config/casos/` | Un YAML por caso (`crc`, `pxd011804`, `pxd018830`), su SDRF y sus cifras esperadas |
+| `docs/` | Diseño, fuentes, configuración, reproducibilidad, portabilidad, adaptación, pruebas y `references.bib` |
+| `web/` | Sitio estático de la tesis (https://oncogo-crc-tesis.web.app) |
 | `data/checksums.sha256` | Huellas de las entradas |
+
+## Portabilidad: tres conjuntos públicos
+
+Desde la versión 4.1.0 (en `main`, sin etiqueta) el flujo tiene un núcleo
+genérico (`src/oncogo_crc/nucleo/` y la etapa `caso`) y un fichero por caso
+(`config/casos/<id>.yaml`). Se comprobó el 30 de noviembre de 2026 con tres
+conjuntos de PRIDE:
+
+| Caso | Enfermedad y matriz | Entrada | Orden | Certificado |
+|---|---|---|---|---|
+| [PXD055218](https://www.ebi.ac.uk/pride/archive/projects/PXD055218) | Cáncer colorrectal, suero | Informe de DIA-NN y 60 crudos | `scripts/corrida_nocturna.sh` | `publicable`, 35 de 35 métricas, 60 crudos con SHA-1 coincidente |
+| [PXD011804](https://www.ebi.ac.uk/pride/archive/projects/PXD011804) | Colangiocarcinoma, suero | MaxQuant `proteinGroups.txt` | `make demo-pxd011804` | `publicable`, 10/10, dos corridas con tablas idénticas |
+| [PXD018830](https://www.ebi.ac.uk/pride/archive/projects/PXD018830) | Cáncer de mama, tejido | MaxQuant `proteinGroups.txt` | `make demo-pxd018830` | `publicable`, 8/8, tres corridas con tablas idénticas |
+
+Los dos casos nuevos no cambiaron código del núcleo: solo su YAML y su SDRF.
+Cifras, fuentes, la guía para agregar un conjunto nuevo y la matriz de
+formatos soportados y pendientes: [`docs/portabilidad.md`](docs/portabilidad.md).
+Qué fichero tocar en cada escenario: [`docs/adaptacion.md`](docs/adaptacion.md).
 
 El diseño sigue el capítulo 3 de la tesis: requisitos, arquitectura,
 componentes, flujo de datos, actividad, despliegue y pruebas. El detalle

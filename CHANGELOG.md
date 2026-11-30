@@ -1,11 +1,22 @@
 # Changelog
 
-## 4.1.0 — sin publicar (rama `v4.1.0-portabilidad`)
+## 4.1.0 — en `main`, sin etiqueta
 
 Sin etiqueta. No cambia la corrida sellada `results/v3_7` ni sus 22 casillas:
 `tests/test_caso_crc_equivalente.py` vuelve a derivar las casillas desde esa
 carpeta y obtiene los mismos nombres, fuentes, criterios, estados y valores.
 
+- Tercer caso de portabilidad, PXD018830 (tejido de cáncer de mama, LFQ de
+  MaxQuant): `config/casos/pxd018830.yaml`, SDRF propio y `make
+  demo-pxd018830` (PR #8). Certificado `publicable`, 8 de 8 casillas.
+- `docs/portabilidad.md`: los tres casos con cifras y fuentes, los cinco ejes
+  de la revisión del director, cómo agregar un conjunto nuevo y la matriz de
+  formatos soportados y pendientes. Sección nueva en el `README.md` y página
+  `portabilidad.html` en el sitio.
+- `scripts/comparar_con_referencia.py` ignora los ficheros AppleDouble `._*`
+  que macOS escribe en discos ExFAT (`tests/test_comparar_con_referencia.py`).
+  En la corrida completa del 30-nov-2026 eran 242 de los 282 ficheros
+  señalados por `make verificar`.
 - Núcleo genérico en `src/oncogo_crc/nucleo/` (integridad, certificado,
   inferencia TREAT + TOST, SDRF, lectores MaxQuant y DIA-NN, mapeo a gen único).
   `oncogo_crc.v3.genes_tanaka` queda como alias de `nucleo.mapeo_gen_unico`.

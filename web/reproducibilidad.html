@@ -22,6 +22,7 @@
     <a href="candidatas.html">Candidatas</a>
     <a href="robustez.html">Límites</a>
     <a href="reproducibilidad.html" aria-current="page">Reproducir</a>
+    <a href="portabilidad.html">Otros datos</a>
     <a href="conclusiones.html">Conclusiones</a>
     <a href="hacia-donde.html">Hacia dónde</a>
     <a href="autor.html">El autor</a>
@@ -46,6 +47,8 @@
   <li>Con el árbol de git limpio, <code>make v3-7</code> escribe una corrida nueva en el espacio de trabajo. No modifica <code>results/v3_7</code> del repositorio. <code>make all-v3-7</code> añade la regresión de la entrada de tejido y la revisión de los crudos.</li>
   <li><code>make verificar</code> compara esa corrida con la referencia. Pueden cambiar el sello, la fecha, el identificador de proceso y el orden de algunas filas. Las 35 métricas de <code>config/esperado_v3_7.tsv</code> tienen tolerancia.</li>
 </ol>
+<h2>La corrida completa del 30 de noviembre de 2026</h2>
+<p>Con la versión 4.1.0 en la rama principal (commit <code>9e53a2b</code>) y los 60 archivos crudos (65,56 GB) en un disco externo, la corrida completa dio el certificado «publicable», igual que la sellada: las 35 cifras esperadas coincidieron y los 60 crudos tuvieron la misma huella SHA-1. La etapa principal tardó 933 segundos. Los detalles, y la prueba con otros dos conjuntos de datos, están en <a href="portabilidad.html">Otros datos</a>.</p>
 <p>La verificación local, la que usa este repositorio en lugar de un robot de integración, es <code>make verificar-local</code>. Pide la carpeta de datos y otra carpeta de salidas, y no firma un árbol sucio.</p>
 <h2>Este sitio</h2>
 <p>Las páginas están en <code>web/</code> y se abren sin compilar. Para verlas en un servidor local:</p>
