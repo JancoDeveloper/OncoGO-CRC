@@ -104,6 +104,11 @@ def test_v1_fracciones_son_numerador_sobre_denominador():
 
 
 @requires_v1
+@pytest.mark.skipif(
+    not (WORKSPACE / "results/v1_manifest.sha256").is_file()
+    or not (WORKSPACE / "results/v2/manifest_inputs.sha256").is_file(),
+    reason="los manifiestos v1/v2 están en el disco de datos, no en Zenodo ni en git",
+)
 def test_manifiesto_v1_existe_y_coincide():
     import subprocess
     import sys
