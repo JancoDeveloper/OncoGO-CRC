@@ -49,3 +49,20 @@ Lo que todavía no puede repetirse solo con este árbol:
 
 El registro `corrida.json` de la referencia no guarda CPU, RAM ni sistema
 operativo. Esta versión no altera ese archivo sellado.
+
+## Corrida completa del 30 de noviembre de 2026
+
+Desde `main` en `9e53a2b`, con los 60 crudos de PXD055218 en un disco
+externo ExFAT y `scripts/corrida_nocturna.sh`: SHA-1 de los 60 crudos
+coincidente, certificado `publicable` (21 casillas en `pasa` y `alcance` en
+`desviacion_declarada`, como la referencia), 0 de 35 métricas fuera de
+tolerancia y etapa `v3_7` en 933 s. Frente a `results/v3_7`: 76 ficheros
+idénticos, 125 sellos y 41 distintos solo en metadatos. El detalle, paso a
+paso, está en [`portabilidad.md`](portabilidad.md#pxd055218-corrida-completa-del-caso-colorrectal).
+
+`make verificar` salió con código 2 porque contó 242 ficheros AppleDouble
+`._*` del disco ExFAT. `scripts/comparar_con_referencia.py` ya los ignora;
+sobre las mismas salidas informa 0 métricas y 40 ficheros (sellos, huellas de
+ficheros sellados y el manifiesto de entradas) y sale con código 1, porque la
+comparación por SHA-256 no separa un sello de un número.
+

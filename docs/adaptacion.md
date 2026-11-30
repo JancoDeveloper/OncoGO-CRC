@@ -8,11 +8,14 @@ Desde v4.1.0 el flujo tiene dos partes:
   de la enfermedad, del tejido, de las cohortes y de la plataforma.
 
 El caso colorrectal es `config/casos/crc.yaml` y lo corre la etapa `v3_7`, la
-de la tesis. El caso de demostración es `config/casos/pxd011804.yaml`
-(colangiocarcinoma en suero) y lo corre la etapa `caso`:
+de la tesis. Hay dos casos de portabilidad que corre la etapa `caso`:
+`config/casos/pxd011804.yaml` (colangiocarcinoma en suero) y
+`config/casos/pxd018830.yaml` (cáncer de mama en tejido). Los resultados de
+los tres y la matriz de formatos están en [`docs/portabilidad.md`](portabilidad.md).
 
 ```bash
 make demo-pxd011804                      # descarga, verifica el SHA-256 y corre
+make demo-pxd018830                      # tejido de mama, 50 MB
 # lo mismo, a mano:
 python scripts/descargar_caso.py --caso pxd011804 --workspace workspace
 oncogo-crc run --data-workspace workspace --caso pxd011804 --stage caso
@@ -39,13 +42,15 @@ con `ONCOGO_PERMITIR_ARBOL_SUCIO=1`, sigue, pero añade la casilla
 | **Otro motor** (FragPipe `combined_protein.tsv`, Spectronaut, AlphaPept) | `src/oncogo_crc/nucleo/lectores.py` y `_matriz()` en `stages/caso.py` | Un lector nuevo que devuelva la matriz log2 y su resumen | Sí: un adaptador de ~30 líneas |
 | **Otro diseño** (más de dos grupos, covariables, lotes) | `analisis.contrastes` admite cualquier par de grupos | — | Covariables y lotes: sí; el núcleo sólo compara dos grupos (pareados o no) |
 
-Pasos para un caso nuevo:
+Pasos para un caso nuevo (la versión detallada, con PXD018830 como ejemplo,
+está en [`docs/portabilidad.md`](portabilidad.md#4-cómo-agregar-un-conjunto-nuevo)):
 
 1. Copiar `config/casos/pxd011804.yaml` a `config/casos/<id>.yaml` y cambiar el
    `id`, las `fuentes` (URL, SHA-256, licencia) y la `matriz`.
 2. Poner el SDRF en `config/casos/sdrf/<id>.sdrf.tsv` (PRIDE publica uno para
    muchos proyectos). Revisar los grupos: en PXD011804 las 10 fibrosis
-   periductales venían como `not available`. Si una muestra queda sin grupo, la
+   periductales venían como `not available`; en PXD018830 el SDRF comunitario
+   describía las corridas DIA y no las columnas LFQ, y el caso trae uno propio. Si una muestra queda sin grupo, la
    etapa se detiene; las reglas `diseno.asignar` quedan anotadas en
    `diseno.tsv` (`origen_grupo`).
 3. Escribir los contrastes y los márgenes **antes** de mirar resultados. Hacer

@@ -4,7 +4,9 @@
 Las 35 métricas de config/esperado_v3_7.tsv se leen de la corrida nueva.
 Los ficheros se comparan por SHA-256. Se admiten como diferencia esperada los
 sellos, la fecha, el identificador de proceso y el registro de pruebas, y el
-orden de filas de gsea_tejido.tsv. Cualquier otra diferencia sale con código 1.
+orden de filas de gsea_tejido.tsv. Los ficheros AppleDouble ``._*`` que macOS
+escribe en discos ExFAT o FAT no son salidas del flujo y no se comparan.
+Cualquier otra diferencia sale con código 1.
 """
 
 from __future__ import annotations
@@ -87,11 +89,16 @@ def _filas_gsea(path: Path) -> list[tuple]:
     return sorted(tuple(fila) for fila in tabla.itertuples(index=False, name=None))
 
 
+def _es_appledouble(path: Path) -> bool:
+    return path.name.startswith("._")
+
+
+def _nombres(carpeta: Path) -> set[str]:
+    return {path.name for path in carpeta.iterdir() if path.is_file() and not _es_appledouble(path)}
+
+
 def ficheros(nueva: Path, referencia: Path) -> list[str]:
-    nombres = sorted(
-        {path.name for path in nueva.iterdir() if path.is_file()}
-        | {path.name for path in referencia.iterdir() if path.is_file()}
-    )
+    nombres = sorted(_nombres(nueva) | _nombres(referencia))
     distintos = []
     for nombre in nombres:
         izquierda, derecha = nueva / nombre, referencia / nombre

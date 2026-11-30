@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portabilidad · OncoGO-CRC</title>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header>
+  <div class="marca">
+    <h1><a href="index.html">OncoGO-CRC</a></h1>
+    <p>Un flujo reproducible para proteómica pública. El caso es el cáncer colorrectal.</p>
+  </div>
+  <nav aria-label="Secciones">
+    <a href="index.html">Inicio</a>
+    <a href="problema.html">El problema</a>
+    <a href="flujo.html">Qué se hizo</a>
+    <a href="datos.html">Los datos</a>
+    <a href="resultados.html">Resultados</a>
+    <a href="candidatas.html">Candidatas</a>
+    <a href="robustez.html">Límites</a>
+    <a href="reproducibilidad.html">Reproducir</a>
+    <a href="portabilidad.html" aria-current="page">Otros datos</a>
+    <a href="conclusiones.html">Conclusiones</a>
+    <a href="hacia-donde.html">Hacia dónde</a>
+    <a href="autor.html">El autor</a>
+    <a href="referencias.html">Referencias</a>
+    <a href="aprender.html">Aprender</a>
+    <a href="glosario.html">Glosario</a>
+  </nav>
+</header>
+<main id="contenido">
+<h2>¿Sirve el flujo fuera del cáncer colorrectal?</h2>
+<p>El cáncer colorrectal es el caso con el que se prueba el flujo, no su único uso. Para comprobarlo, el 30 de noviembre de 2026 se corrió el mismo código con tres conjuntos de datos públicos de PRIDE, de enfermedades y muestras distintas. En los dos casos nuevos no se cambió ninguna línea del núcleo: solo se escribió un archivo de configuración y la tabla que dice qué muestra pertenece a cada grupo.</p>
+<table>
+  <thead><tr><th>Conjunto</th><th>Enfermedad y muestra</th><th>Personas o muestras</th><th>Resultado del certificado</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://www.ebi.ac.uk/pride/archive/projects/PXD055218">PXD055218</a> (<a href="https://doi.org/10.1021/acs.jproteome.5c00285">Rai y colaboradores, 2025</a>)</td><td>Cáncer colorrectal, suero</td><td>20 con cáncer, 20 con colonoscopia negativa y 20 sanas</td><td>Publicable. Las 35 cifras esperadas coinciden y los 60 archivos crudos tienen la misma huella</td></tr>
+    <tr><td><a href="https://www.ebi.ac.uk/pride/archive/projects/PXD011804">PXD011804</a> (<a href="https://doi.org/10.1021/acs.jproteome.9b00242">Duangkumpha y colaboradores, 2019</a>)</td><td>Colangiocarcinoma, suero</td><td>10 con colangiocarcinoma, 10 con fibrosis periductal y 10 sanas</td><td>Publicable, 10 de 10 casillas, en dos corridas con tablas idénticas</td></tr>
+    <tr><td><a href="https://www.ebi.ac.uk/pride/archive/projects/PXD018830">PXD018830</a> (<a href="https://doi.org/10.1021/acs.jproteome.1c00243">De Marchi y colaboradores, 2021</a>)</td><td>Cáncer de mama, tejido</td><td>21 tumores y 4 tejidos normales</td><td>Publicable, 8 de 8 casillas, en tres corridas con tablas idénticas</td></tr>
+  </tbody>
+</table>
+<p>Que el certificado salga «publicable» quiere decir que la corrida leyó solo lo que declaró, que cada archivo lleva su sello y que las cifras salieron iguales a las esperadas. No quiere decir que se haya confirmado un hallazgo de los artículos de origen.</p>
+<h2>Lo que salió en cada conjunto nuevo</h2>
+<ul>
+  <li><strong>Colangiocarcinoma en suero.</strong> De 349 grupos de proteínas quedaron 300. En ninguna de las tres comparaciones hubo proteínas diferentes; entre 42 y 94, según la comparación, quedaron dentro de un margen pequeño.</li>
+  <li><strong>Cáncer de mama en tejido.</strong> De 7374 grupos de proteínas quedaron 7159. Al comparar tumor con tejido normal, 2091 se pudieron evaluar y 82 fueron diferentes. Ninguna quedó dentro del margen pequeño, algo esperable con solo cuatro tejidos normales.</li>
+</ul>
+<h2>Repetir la corrida del cáncer colorrectal</h2>
+<p>La corrida completa del 30 de noviembre leyó los 60 archivos crudos del suero (65,56 GB) desde un disco externo. Tardó 933 segundos en la etapa principal y dio el mismo certificado que la corrida sellada del 11 de noviembre. De los archivos de resultados, 76 salieron idénticos byte a byte y 125 son sellos; los otros 41 cambian solo en la fecha, el sello o datos del proceso, no en las cifras.</p>
+<h2>Qué se reutiliza y qué se escribe para cada caso</h2>
+<ul>
+  <li><strong>Se reutiliza</strong> la lectura de las matrices, la comparación de grupos con sus tres clases (diferente, equivalente o indeterminada), los sellos y el certificado.</li>
+  <li><strong>Se escribe para cada caso</strong> un archivo de configuración: de dónde se bajan los datos y su huella, qué columnas leer, qué grupos comparar y con qué margen. Ese archivo se registra antes de mirar los resultados.</li>
+  <li><strong>Es propio del cáncer colorrectal</strong> todo lo que responde preguntas de ese caso: el paso del tejido al suero, el análisis de muchas combinaciones de decisiones y los modelos que buscan efectos técnicos.</li>
+</ul>
+<h2>Qué formatos lee hoy</h2>
+<p>Lee las tablas de proteínas de MaxQuant (probado con datos reales en los dos casos nuevos), la matriz de proteínas de DIA-NN y una matriz ya en escala logarítmica (probadas con datos de prueba). Faltan lectores para el informe largo de DIA-NN fuera del caso colorrectal, para TMT de varios lotes, FragPipe, Spectronaut y Proteome Discoverer. Cada grupo necesita al menos tres muestras.</p>
+<h2>Para quien quiera agregar sus datos</h2>
+<p>La guía paso a paso, las cifras con su fuente y la tabla completa de formatos están en <a href="https://github.com/JancoDeveloper/OncoGO-CRC/blob/main/docs/portabilidad.md"><code>docs/portabilidad.md</code></a> del repositorio. Las dos demostraciones se corren así:</p>
+<pre><code>make demo-pxd011804
+make demo-pxd018830</code></pre>
+<p class="aviso">Estas pruebas muestran que el flujo funciona con otros datos. Ningún resultado sirve para decidir un diagnóstico, un seguimiento o un tratamiento.</p>
+</main>
+<footer>
+  <p>OncoGO-CRC · Juan Diego Polanco Franco · Universidad de Caldas. <a href="autor.html">Contacto</a>.</p>
+</footer>
+</body>
+</html>
