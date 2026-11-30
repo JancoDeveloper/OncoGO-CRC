@@ -1,0 +1,87 @@
+# Caso de portabilidad: cáncer de mama en tejido.
+#
+# PXD018830 (PRIDE, CC0 por la política de PRIDE para depósitos enviados
+# desde junio de 2018; este se envió el 27-abr-2020 y se hizo público el
+# 26-abr-2021). De Marchi T. et al. «Proteogenomic Workflow Reveals
+# Molecular Phenotypes Related to Breast Cancer Mammographic Appearance».
+# J Proteome Res 2021;20(5):2983–3001. doi:10.1021/acs.jproteome.1c00243
+# (DOI comprobado en Crossref el 30-nov-2026).
+# 21 tejidos tumorales y 4 tejidos mamarios normales, Q Exactive, DDA,
+# MaxQuant 1.6.0.16 con LFQ. Cada muestra tumoral tiene además una
+# preparación FT (flowthrough de AllPrep) que aquí no entra: los 4
+# normales solo tienen lisado total (WTL), y el contraste se hace con
+# la misma preparación.
+#
+# El SDRF comunitario de PRIDE anota las 25 corridas DIA (assay name
+# «run 1»…, comment[data file] = TDM_M1808_*.raw) y no apunta a las
+# columnas LFQ del proteinGroups.txt. Este caso trae un SDRF propio,
+# armado el 30-nov-2026 a partir de experimentalDesignTemplate.txt y
+# PRIDE_sample_INFO.xlsx del mismo depósito (cruce por el nombre del
+# fichero DDA; 276/276 filas del diseño coinciden).
+#
+# No se toca código del núcleo para correrlo: `make demo-pxd018830`.
+
+id: pxd018830
+tipo: generico
+nombre: "Cáncer de mama: tejido, LFQ de MaxQuant (PXD018830)"
+enfermedad: breast cancer
+tejido: breast tissue
+plataforma: maxquant_lfq
+preregistro: config/casos/pxd018830.yaml
+
+# Descargas (scripts/descargar_caso.py). Huella calculada el 30-nov-2026
+# sobre el proteinGroups.txt del FTP de PRIDE (52 723 048 bytes). El
+# depósito no publica checksum.txt.
+fuentes:
+  - rel: data/raw/pxd018830/proteinGroups.txt
+    url: "https://ftp.pride.ebi.ac.uk/pride/data/archive/2021/04/PXD018830/proteinGroups.txt"
+    sha256: 234f64a1438d1bf695bd55cc6bb19b28cdb2a14ee69bd7ca6bcd706250f206e5
+    sha1: 760d79fcadee568b91d10d7e684e4f4caef54a5d
+    bytes: 52723048
+    licencia: CC0
+
+matriz:
+  formato: maxquant_protein_groups
+  ruta: data/raw/pxd018830/proteinGroups.txt
+  id_columna: "Protein IDs"
+  quitar_marcas: true
+  min_peptidos_unicos: 0
+
+anotacion:
+  mapa_uniprot: metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv
+
+diseno:
+  sdrf: config/casos/sdrf/pxd018830.sdrf.tsv
+  columna_grupo: "factor value[disease]"
+  columna_muestra: "assay name"
+  plantilla_columna: "LFQ intensity {muestra}"
+  renombrar:
+    "breast cancer": tumor
+    normal: healthy
+
+analisis:
+  normalizacion: ninguna        # LFQ de MaxQuant ya está normalizado entre muestras
+  alpha: 0.05
+  treat_lfc: 0.585              # log2(1,5), el mismo margen que la corrida CRC y PXD011804
+  min_n: 3
+  contrastes:
+    tumor_frente_a_sanos: [tumor, healthy]
+  cordura: welch_bh
+
+entradas:
+  - data/raw/pxd018830/proteinGroups.txt
+  - config/casos/sdrf/pxd018830.sdrf.tsv
+  - config/casos/pxd018830.yaml
+  - metadata/protein_id_maps/gene_uniprot_human_reviewed_bulk.tsv
+
+# Se comparan al empezar; si no coinciden, la corrida no sigue.
+entradas_heredadas:
+  data/raw/pxd018830/proteinGroups.txt: 234f64a1438d1bf695bd55cc6bb19b28cdb2a14ee69bd7ca6bcd706250f206e5
+  config/casos/sdrf/pxd018830.sdrf.tsv: f4362e9cb6090465c8c7f1a060c3e87aafdb736d6b4a2f7bc965b548444f2036
+
+certificado:
+  nucleo: [entradas, sellos, corrida_unica, tests]
+  caso: [diseno, tumor_frente_a_sanos, cordura]
+  orden: [entradas, sellos, corrida_unica, diseno, tumor_frente_a_sanos, cordura, tests]
+  # Las cifras de reproduce (esperado.tsv) se añaden tras la primera corrida aceptada.
+  tests: [tests/test_nucleo.py, tests/test_caso_pxd018830.py]
