@@ -410,6 +410,11 @@ def ejecutar_explicacion(settings, salida: Path, sello: dict, prereg) -> dict:
     }
     traza = pd.read_csv(salida / "suero_trazabilidad_grupos.tsv", sep="\t")
     orden = pd.read_csv(salida / "preanalitica_orden.tsv", sep="\t")
+    if "crudo" not in orden.columns:
+        raise RuntimeError(
+            "explicación: preanalitica_orden.tsv no tiene crudos (preanalítica no evaluable); "
+            "hacen falta los 60 crudos de PXD055218 y external/pxd055218_metadata"
+        )
     orden["sample_id"] = orden["crudo"].astype(str).str.removesuffix(".raw")
     calidad = pd.read_csv(salida / "suero_calidad_muestra.tsv", sep="\t")
     filas = []

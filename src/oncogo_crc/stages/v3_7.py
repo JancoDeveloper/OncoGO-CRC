@@ -134,6 +134,42 @@ def _report_y_union(settings: Settings, salida: Path, sello: dict) -> None:
         volcar_tsv(tabla, salida / "crudos_integridad.tsv", sello)
 
 
+class FaltanInsumos(RuntimeError):
+    """La corrida completa necesita los crudos de PXD055218 y external/ del disco de datos."""
+
+
+def _faltan_insumos(settings: Settings) -> list[str]:
+    """Insumos sin los que preanalítica, H6, H10, explicación y priorización no se pueden calcular."""
+    from oncogo_crc.stages.v3_5_preanalitica import contar_crudos
+
+    faltan = []
+    crudos = settings.resolve("data/raw/plasma/pxd055218_raw")
+    validos, _apple = contar_crudos([p.name for p in crudos.iterdir()] if crudos.is_dir() else [])
+    if len(validos) < 60:
+        faltan.append(f"{crudos}: {len(validos)} de 60 crudos .raw de PXD055218 (65,56 GB)")
+    for rel in (
+        "external/pxd055218_metadata",
+        "external/referencia_unicelular/estado.json",
+        "external/referencia_unicelular/crudos/rna_single_cell_type.tsv",
+        "external/hpa/blood_pea_disease_de.tsv.zip",
+    ):
+        if not settings.resolve(rel).exists():
+            faltan.append(rel)
+    return faltan
+
+
+def _exigir_insumos_completos(settings: Settings) -> None:
+    if os.environ.get("ONCOGO_V37_PARCIAL") == "1":
+        return
+    faltan = _faltan_insumos(settings)
+    if faltan:
+        raise FaltanInsumos(
+            "la corrida v3_7 completa necesita el disco de datos (--data-dir u ONCOGO_DATA_DIR); faltan: "
+            + "; ".join(faltan)
+            + ". Para correr solo las piezas que no dependen de ellos: ONCOGO_V37_PARCIAL=1 (no emite certificado)."
+        )
+
+
 def run(settings: Settings) -> None:
     prereg = PreregistroV3(settings.root)
     salida = carpeta_v37(settings)
@@ -147,6 +183,7 @@ def run(settings: Settings) -> None:
     exigir_huellas(heredadas, permitir_distintas=os.environ.get("ONCOGO_PERMITIR_CONTRASTE_RECALCULADO") == "1")
     sello = hacer_sello(settings.root, etapa="v3_7", manifest=manifiesto)
     exigir_arbol_limpio(sello)
+    _exigir_insumos_completos(settings)
     escribir_sello(manifiesto.with_name(manifiesto.name + ".sello.json"), sello)
     escribir_corrida(salida, sello, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), None)
     tokens = activar_corrida_limpia(salida)
