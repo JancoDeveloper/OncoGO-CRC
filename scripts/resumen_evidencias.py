@@ -107,7 +107,8 @@ def main() -> int:
         fallan = [x["nombre"] for x in c.get("casillas", []) if x.get("estado") != "pasa"]
         out.append(f"- Certificado v3_7: {c.get('estado')}, {len(c.get('casillas', [])) - len(fallan)}/{len(c.get('casillas', []))} casillas pasan" + (f"; no pasan: {', '.join(fallan)}" if fallan else ""))
     else:
-        out.append("- Certificado v3_7: no disponible (la etapa no llegó al cierre)")
+        motivo = ultima(ev / "50-v3-7.log", "FaltanInsumos") if "FaltanInsumos" in leer(ev / "50-v3-7.log") else ultima(ev / "50-v3-7.log", "Error")
+        out.append(f"- Certificado v3_7: no disponible (la etapa no llegó al cierre). Motivo: {motivo}")
     out += ["", "## Portabilidad", "", *comparar_demos(args.salidas), ""]
     out += ["## Checksums", "", f"SHA-256 de todas las salidas: `evidencias/70-sha256-salidas.txt` ({len(leer(ev / '70-sha256-salidas.txt').splitlines())} ficheros).", ""]
     estado_git = leer(ev / "71-git-status-final.txt").strip()

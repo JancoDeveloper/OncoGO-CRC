@@ -70,13 +70,19 @@ if [ ! -f "$EV/.hecho/10-espacio" ]; then
   cat "$EV/checksum_pride.txt" > "$CRUDOS/checksum.txt"
   falta=0; total=0
   while read -r f; do
-    b=$(curl -fsIL "$URL/$f" | tr -d '\r' | awk 'tolower($1)=="content-length:"{v=$2} END{print v+0}')
+    b=0; k=0
+    while [ "$b" -eq 0 ] && [ "$k" -lt 5 ]; do  # PRIDE a veces no contesta el HEAD: reintentar
+      b=$(curl -fsIL --retry 3 "$URL/$f" | tr -d '\r' | awk 'tolower($1)=="content-length:"{v=$2} END{print v+0}')
+      k=$((k + 1)); [ "$b" -eq 0 ] && sleep 5
+    done
+    # Sin respuesta: cota alta (el mayor crudo pesa 1,31 GB) para no quedarse corto de espacio.
+    [ "$b" -eq 0 ] && { b=1400000000; echo "aviso: tamaño de $f estimado" >&2; }
     total=$((total + b)); l=0
     [ -f "$CRUDOS/$f" ] && l=$(stat -f %z "$CRUDOS/$f")
     [ -f "$CRUDOS/$f.parcial" ] && l=$(stat -f %z "$CRUDOS/$f.parcial")
     [ "$l" -lt "$b" ] && falta=$((falta + b - l))
     printf '%s\t%s\t%s\n' "$f" "$b" "$l"
-  done < "$EV/crudos_lista.txt" > "$EV/10-crudos-tamanos.tsv"
+  done < "$EV/crudos_lista.txt" > "$EV/10-crudos-tamanos.tsv" 2> "$EV/10-avisos.txt"
   libre=$(( $(df -k "$DISCO" | tail -1 | awk '{print $4}') * 1024 ))
   [ "${SALTAR_DESCARGA:-0}" = 1 ] && falta=0
   necesita=$(( falta + MARGEN_GB * 1073741824 ))
